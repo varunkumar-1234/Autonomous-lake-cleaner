@@ -63,9 +63,9 @@ def write_reports():
     (evidence/"3d-hardware-startup-flows.json").write_text(json.dumps(device_checks,indent=2)+"\n",encoding="utf-8")
     lines=["# AQUA-HIVE continuation results","","## Original 3D OpenFOAM",
            "",
-           "The three-vessel air–water VOF basin remained the qualification target. The original inverse-distance "
+           "The three-vessel air�water VOF basin remained the qualification target. The original inverse-distance "
            "startup stalled even when all hulls were fixed. Both inverse-distance methods produced their first "
-           "large velocity excursions at the lateral overset fringe near the air–water interface. Geometric initial "
+           "large velocity excursions at the lateral overset fringe near the air�water interface. Geometric initial "
            "water fractions alone left that failure in place. The volume-weighted fixed overset case completed "
            "0.012 s, removing the immediate collapse in that control case.","",
            "| Initialization and refinement check | First axial force (N) | Second axial force (N) | Relative change | Meets the 10% gate |",
@@ -91,9 +91,9 @@ def write_reports():
         if row["name"] in display:
             secs=row["actual_solver_end_s"]
             field=row["last_field_sample_s"]
-            step_time=f"{secs:.6g}" if secs is not None else "—"
-            field_time=f"{field:.6g}" if field is not None else "—"
-            code=row["exit_code"] if row["exit_code"] is not None else "—"
+            step_time=f"{secs:.6g}" if secs is not None else "�"
+            field_time=f"{field:.6g}" if field is not None else "�"
+            code=row["exit_code"] if row["exit_code"] is not None else "�"
             lines.append(f"| {row['name'].removeprefix('diagnostic-')} | {step_time} | {field_time} | {row['exchange_epochs']} | "
                          f"{'Yes' if row['solver_ended'] else 'No'} | {code} |")
     lines+=["","The initial extended run wrote the 0.12 s field and the solver process returned zero. "
@@ -108,7 +108,8 @@ def write_reports():
                    f"fluid speed was {stable['peak_field_speed_m_s']:.2f} m/s across both phases. The run ended during "
                    "the 15 s inlet ramp, before the 0.25 m/s cross-current was established. It verifies startup and "
                    "controller exchange on the original moving mesh. The solver used about nine wall-clock "
-                   "minutes for this startup on the local WSL machine."]
+                   "minutes for this startup on the local WSL machine. A straight extrapolation at that rate "
+                   "is roughly 9.4 days for one 180 s case, before mesh refinement or changes in time step."]
     moving=gates.get("moving_hull_force_refinement")
     if moving:
         lines += ["","The matched three-USV moving-hull force checks used fixed time steps and measured the "
