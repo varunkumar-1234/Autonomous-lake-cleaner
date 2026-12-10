@@ -21,13 +21,15 @@ The batch command regenerates the files in **results**. Set **--out** to create 
 | [config/defaults.json](config/defaults.json) | SI units, common bounds, hydrokinematic coefficients, controls and fleet configuration |
 | [scenarios](scenarios) | Six layouts, reference coordinates and material labels, paired seeds and ambient current overrides |
 | [results/RESULTS.md](results/RESULTS.md) | Comparative findings and numerical check |
-| [results/playback.html](results/playback.html) | Scrubbable animation of 42 reference runs, with both controls for each layout |
-| [results/recordings](results/recordings) | Six looping GIF recordings of the five-USV reference trials |
-| [results/trajectories.zip](results/trajectories.zip) | One trajectory CSV per trial, sampled every 2 s |
+| `results/playback.html` | Scrubbable animation of 42 reference runs, with both controls for each layout |
+| `results/recordings` | Six looping GIF recordings of the five-USV reference trials |
+| `results/trajectories.zip` | One trajectory CSV per trial, sampled every 2 s |
 | [results/trials.csv](results/trials.csv) | Metrics for all 210 primary trials |
 | [results/by_scenario.csv](results/by_scenario.csv) and [results/by_fleet.csv](results/by_fleet.csv) | Means, sample SDs, valid-trial counts, recovery ranges and collision metrics |
 | [results/recovery_by_fleet.svg](results/recovery_by_fleet.svg) and [results/energy_by_fleet.svg](results/energy_by_fleet.svg) | Recovery and modeled energy plots |
 | [results/timestep_sensitivity.csv](results/timestep_sensitivity.csv) | Single-case 0.5 s, 0.25 s and 0.125 s sensitivity check |
+
+The playback, recordings and trajectory archive are not stored in Git. Run **python -B run.py batch** to regenerate them, or take them from **AQUA-HIVE-V0.1-Swarm-Simulation.zip** in the [collaboration prerelease](https://github.com/varunkumar-1234/Autonomous-lake-cleaner/releases/tag/aqua-hive-v0.3-collaboration-preview). **verify.py** reads **results/trajectories.zip**, so run the batch first in a fresh checkout.
 
 Gold dots in the GIFs represent uncaptured particles. Blue dots are USVs, and short lines show active jet direction. The bright teal ring marks the capture radius. The wider circle marks intake influence. Grid spacing is 5 m.
 
