@@ -20,6 +20,8 @@ Run from the version folder.
 | --- | --- |
 | `cd AQUA-HIVE-V0.1 && python3 -B run.py batch` | ~38 s. Regenerates `results/`, including `trajectories.zip` and `playback.html`, which are not in Git. CSVs match the committed ones byte for byte. |
 | `cd AQUA-HIVE-V0.1 && python3 -B verify.py` | 7 tests pass. Needs `run.py batch` first, or 2 tests fail on missing `trajectories.zip`. |
+| `cd AQUA-HIVE-V0.1 && python3 -B verify_extensions.py` | 25 tests pass in ~4 s. Includes a check that S01-S06 trials still match the committed `results/trials.csv`. |
+| `cd AQUA-HIVE-V0.1 && python3 -B run.py extended` | ~37 s. Writes `results-extended/` (S07-S10 vs nominal controls); S11/S12 listed as not run. Reproducible run to run. |
 | `cd AQUA-HIVE-V0.2 && python3 -B verify.py` | 9 tests pass. |
 | `python3 -B AQUA-HIVE-V0.3/checks.py` | Fails in a bare checkout: needs `AQUA-HIVE-V0.2/artifacts/...` from the release ZIPs. |
 | Same, plus `--runs AQUA-HIVE-V0.3/runs`, in a test tree built from `git archive` plus `rsync -a --ignore-existing <extracted V0.3-Reproducible-Suite>/` | 5 tests pass; `--runs` reports `qualified_for_180_s: false` and matches `runs/evidence/3d-qualification.json` exactly. |
@@ -47,9 +49,11 @@ Working branch: `aqua-hive-stages` (from `aqua-hive-v0-1-v0-3`). Nothing pushed.
 | 4 | Benchmarks: Delft 372 resistance, round-jet spreading, drifting-litter flume (ask the user for reference data) | not started |
 | 5 | Calibration: fit fleet model to 3D results, validate on held-out three-USV runs (run only after stage 2 passes) | not started |
 | 6 | Sensing: debris detection from Gazebo camera images | not started |
-| 7 | New features: V0.1 roadmap (vertical debris motion, sensor model, pump and power curves, obstacles and failures, scenarios S07–S12) | not started |
+| 7 | New features: V0.1 roadmap (vertical debris motion, sensor model, pump and power curves, obstacles and failures, scenarios S07–S12) | blocked: code and 25 tests done; S07-S10 run; S11/S12 and the vertical, sensor-table and power-curve models need measured values (null in `AQUA-HIVE-V0.1/config/extensions.json`) |
 
 Stages 2–6 need an OpenFOAM/ROS/Gazebo machine. Which machine to use has not been decided yet.
+
+Stage 7 notes: extensions live in `AQUA-HIVE-V0.1/features.py`, enabled per scenario only. Baseline check after any V0.1 change: `run.py batch --out <scratch>` and `cmp` every CSV/SVG and `trajectories.zip` against `results/` (RESULTS.md differs only by CRLF and a trailing newline). V0.2 `control.py` loads V0.1 `model.py` by path, so `model.py` must keep loading `features.py` beside itself.
 
 ## Known failures and latest 3D accuracy numbers
 
