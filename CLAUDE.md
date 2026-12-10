@@ -8,7 +8,9 @@ Simulation of uncrewed surface vessels (USVs) that find and collect floating pla
 
 Large solver output lives in the release ZIPs at
 https://github.com/varunkumar-1234/Autonomous-lake-cleaner/releases/tag/aqua-hive-v0.3-collaboration-preview, not in Git.
-Local copies of downloaded assets: `/Users/preetham.s/Documents/AQUA-HIVE-release-assets/` (outside the repo).
+Local copies of downloaded assets: `/Users/preetham.s/Documents/AQUA-HIVE-release-assets/` (outside the repo). Downloaded: V0.3-Reproducible-Suite (SHA-256 verified), V0.3-Moving-Hull-Force-Data.
+
+Where the folders that are not in Git live: V0.2 `artifacts/*` (except `vessel`) in V0.2-OpenFOAM-and-ROS; the V0.3 checks' inputs and `runs/diagnostic-volume-startup-retry` in V0.3-Reproducible-Suite; `runs/diagnostic-volume-extended` in V0.3-Supplementary-Data.
 
 ## Run and verify (commands checked on macOS arm64, Python 3.14, numpy 2.4, 2026-12-10)
 
@@ -20,6 +22,7 @@ Run from the version folder.
 | `cd AQUA-HIVE-V0.1 && python3 -B verify.py` | 7 tests pass. Needs `run.py batch` first, or 2 tests fail on missing `trajectories.zip`. |
 | `cd AQUA-HIVE-V0.2 && python3 -B verify.py` | 9 tests pass. |
 | `python3 -B AQUA-HIVE-V0.3/checks.py` | Fails in a bare checkout: needs `AQUA-HIVE-V0.2/artifacts/...` from the release ZIPs. |
+| Same, plus `--runs AQUA-HIVE-V0.3/runs`, in a test tree built from `git archive` plus `rsync -a --ignore-existing <extracted V0.3-Reproducible-Suite>/` | 5 tests pass; `--runs` reports `qualified_for_180_s: false` and matches `runs/evidence/3d-qualification.json` exactly. |
 
 Not runnable on this Mac: the `.cmd` launchers (Windows + WSL `aqua-sim` user), all `*.sh` scripts, and anything needing OpenFOAM v2606 (`2606.0~rc2-1`), MPI, ROS 2 Jazzy, Gazebo, FreeCAD or ParaView. None of these are installed here.
 
@@ -38,7 +41,7 @@ Working branch: `aqua-hive-stages` (from `aqua-hive-v0-1-v0-3`). Nothing pushed.
 
 | # | Stage | Status |
 | --- | --- | --- |
-| 1 | Housekeeping: fix doc links to files that are only in the release ZIPs; remove hard-coded paths from the ParaView state file | in progress |
+| 1 | Housekeeping: fix doc links to files that are only in the release ZIPs; remove hard-coded paths from the ParaView state file | done (link check: 9 broken → 0; V0.1/V0.2/V0.3 suites pass; state-file path resolves in the extracted suite. Not opened in ParaView, which isn't installed here) |
 | 2 | 3D accuracy: why hull force changes >10% with finer mesh or smaller time step; strict mesh check; moving startup that stopped at 0.12 s | not started |
 | 3 | Coupled simulation: restart from saved controller state, MPI runs, overlapping-mesh water balance, pump feedback changing the pump boundary during a 3D solve | not started |
 | 4 | Benchmarks: Delft 372 resistance, round-jet spreading, drifting-litter flume (ask the user for reference data) | not started |
