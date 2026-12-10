@@ -1,0 +1,19 @@
+# AQUA-HIVE / Aqua-Swarm
+
+Digital simulation of plastic debris uplift, detection, and recovery by uncrewed surface vessels.
+
+| Version | Start here | What it covers |
+| --- | --- | --- |
+| V0.1 | [Guide](AQUA-HIVE-V0.1/README.md) · [results](AQUA-HIVE-V0.1/results/) | Swarm behavior in prescribed flow |
+| V0.2 | [Guide](AQUA-HIVE-V0.2/README.md) · [results](AQUA-HIVE-V0.2/RESULTS.md) | Vessel geometry, controller and short OpenFOAM tests |
+| V0.3 | [Launch guide](AQUA-HIVE-V0.3/LAUNCH-GUIDE.md) · [results](AQUA-HIVE-V0.3/RESULTS.md) | 180-second depth-averaged comparisons and separate short 3D diagnostics |
+
+## Reproduce and review
+
+- Review code, reports and comparison CSVs in this Git tree. A source checkout is not the full replay or verification bundle.
+- Use [GitHub Releases](../../releases) for versioned ZIP downloads. For V0.3, extract the reproducible suite into a fresh folder and keep its three sibling version directories together. Follow the V0.3 launch guide. Do not overlay version archives into an existing checkout.
+- The full 180-second 3D comparison has **not** qualified: the short moving startup passed, but mesh and time-step force changes did not meet the 10% convergence target. The completed 180-second runs used the depth-averaged model.
+
+## Contribute
+
+Create a branch and open a PR. Say which version and scenario changed, record parameters and seeds, and include the command and result used to verify it. Keep version folder names as-is because the launchers reference them. Use `AQUA-HIVE-V0.x-<purpose>.zip` for named release assets. Put large solver output in versioned release assets, not in Git history; keep summaries and small test fixtures in Git.
