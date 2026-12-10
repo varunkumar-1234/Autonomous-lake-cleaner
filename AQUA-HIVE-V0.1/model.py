@@ -7,6 +7,30 @@ import random
 from collections import deque
 from dataclasses import dataclass
 
+
+def _features():
+    """Import the sibling features.py, also when V0.2 loads this file by path from another folder."""
+    import importlib.util
+    import sys
+    from pathlib import Path
+    name = "aqua_hive_v01_features"
+    if name not in sys.modules:
+        entry = importlib.util.spec_from_file_location(name, Path(__file__).resolve().with_name("features.py"))
+        module = importlib.util.module_from_spec(entry)
+        sys.modules[name] = module
+        entry.loader.exec_module(module)
+    return sys.modules[name]
+
+
+try:
+    from features import (PowerCurves, Schedule, SensorTable, check_required, line_blocked, make_obstacle,
+                          poisson, push_out)
+except ModuleNotFoundError:
+    _module = _features()
+    (PowerCurves, Schedule, SensorTable, check_required, line_blocked, make_obstacle, poisson, push_out) = (
+        _module.PowerCurves, _module.Schedule, _module.SensorTable, _module.check_required,
+        _module.line_blocked, _module.make_obstacle, _module.poisson, _module.push_out)
+
 Vector = tuple[float, float]
 ZERO = (0.0, 0.0)
 
@@ -85,6 +109,8 @@ class Particle:
     position: Vector
     velocity: Vector = ZERO
     captured_at: float | None = None
+    depth: float = 0.0
+    state: str = "surface"
 
 
 @dataclass
@@ -111,7 +137,7 @@ def load_case(defaults_path, scenario_path):
     model = json.loads(defaults_path.read_text(encoding="utf-8"))
     scenario = json.loads(scenario_path.read_text(encoding="utf-8"))
     for key, value in scenario.get("overrides", {}).items():
-        model[key].update(value)
+        model.setdefault(key, {}).update(value)
     return model, scenario
 
 
@@ -143,6 +169,7 @@ class Simulation:
         self.collector = tuple(model["collector"]["position_m"])
         self.sensor_random = random.Random(seed + 83_791)
         self.time = 0.0
+        self.setup_extensions(size)
         self.particles = self.initialize_particles()
         self.vessels = self.initialize_vessels(size)
         self.tracks: dict[int, Track] = {}
@@ -154,6 +181,39 @@ class Simulation:
         self.minimum_separation = None
         self.initial_dispersion = dispersion([p.position for p in self.particles])
         self.peak_dispersion = self.initial_dispersion
+        if self.obstacles:
+            for vessel in self.vessels:
+                if min(o.distance(vessel.position) for o in self.obstacles) < model["vessels"]["radius_m"]:
+                    raise ValueError(f"Vessel {vessel.identifier} starts inside an obstacle.")
+
+    def setup_extensions(self, size: int):
+        """Enable only the extensions the scenario asks for; S01-S06 enable none."""
+        check_required(self.model, self.scenario)
+        requires = self.scenario.get("requires", [])
+        settings = self.model.get("extensions", {})
+        self.obstacles = [make_obstacle(item) for item in self.scenario.get("obstacles", [])]
+        self.schedule = Schedule(self.scenario.get("failures", []), self.scenario.get("comms_outages", []), size)
+        self.vertical = settings["vertical"] if "vertical" in requires else None
+        self.sensor_table = SensorTable(settings["sensor_model"]) if "sensor_model" in requires else None
+        self.power = PowerCurves(settings["power_curves"], self.model) if "power_curves" in requires else None
+        self.extended = bool(self.obstacles or self.schedule or requires)
+        self.false_alarm_random = random.Random(self.seed + 61_337)
+        self.vertical_random = random.Random(self.seed + 52_711)
+        self.false_alarm_count = 0
+        self.resink_events = self.surfacing_events = self.release_events = 0
+
+    def stopped(self, vessel: Vessel) -> bool:
+        return bool(self.schedule) and self.schedule.failed(vessel.identifier, "stopped", self.time)
+
+    def offline(self, vessel: Vessel) -> bool:
+        return bool(self.schedule) and self.schedule.offline(vessel.identifier, self.time)
+
+    def can_sense(self, vessel: Vessel) -> bool:
+        return not (self.stopped(vessel) or self.offline(vessel)
+                    or self.schedule.failed(vessel.identifier, "sensor", self.time))
+
+    def can_jet(self, vessel: Vessel) -> bool:
+        return not (self.stopped(vessel) or self.schedule.failed(vessel.identifier, "jet", self.time))
 
     def initialize_particles(self) -> list[Particle]:
         randomizer = random.Random(self.seed)
@@ -163,7 +223,18 @@ class Simulation:
         for index, item in enumerate(self.scenario["initial_debris"]):
             jitter = tuple(randomizer.uniform(-spread, spread) for _ in range(2))
             position = bounded(add(tuple(item["xy_m"]), jitter), self.dimensions, 0.1)
-            particles.append(Particle(index, item["material"], materials[item["material"]], position))
+            if self.obstacles:
+                position = bounded(push_out(position, self.obstacles), self.dimensions, 0.1)
+            particle = Particle(index, item["material"], materials[item["material"]], position)
+            fraction = item.get("depth_fraction", 0)
+            if fraction:
+                if self.vertical is None:
+                    raise ValueError(f"{self.scenario['id']}: debris below the surface requires the vertical model.")
+                if not 0 < fraction <= 1:
+                    raise ValueError("depth_fraction must lie in (0, 1].")
+                particle.depth = fraction * self.vertical["water_depth_m"]
+                particle.state = "bed" if fraction == 1 else "submerged"
+            particles.append(particle)
         return particles
 
     def initialize_vessels(self, size: int) -> list[Vessel]:
@@ -174,26 +245,39 @@ class Simulation:
 
     def observe(self):
         sensor = self.model["sensor"]
-        maximum = sensor["range_m"]
+        table = self.sensor_table
+        maximum = table.maximum if table else sensor["range_m"]
+        sensing = [v for v in self.vessels if self.can_sense(v)] if self.schedule else self.vessels
         for particle in self.particles:
             # Draw the same sequence for every fleet, even after capture.
             miss = self.sensor_random.random()
-            noise = (self.sensor_random.gauss(0, sensor["sigma_m"]),
-                     self.sensor_random.gauss(0, sensor["sigma_m"]))
-            if particle.captured_at is not None:
+            spread = 1 if table else sensor["sigma_m"]
+            noise = (self.sensor_random.gauss(0, spread),
+                     self.sensor_random.gauss(0, spread))
+            if particle.captured_at is not None or particle.state != "surface":
                 continue
             self.surface_opportunities += 1
-            if not self.vessels:
+            viewers = sensing
+            if self.obstacles:
+                viewers = [v for v in sensing if not line_blocked(v.position, particle.position, self.obstacles)]
+            if not viewers:
                 continue
-            distance = min(norm(sub(particle.position, v.position)) for v in self.vessels)
+            distance = min(norm(sub(particle.position, v.position)) for v in viewers)
             if distance > maximum:
                 continue
             self.visible_opportunities += 1
-            if miss < sensor["miss_probability"]:
-                continue
+            if table:
+                if miss >= table.detection(distance):
+                    continue
+                sigma = table.sigma(distance)
+                noise = scale(noise, sigma)
+            else:
+                if miss < sensor["miss_probability"]:
+                    continue
+                gain = 0.6 + 0.4 * distance / maximum
+                noise = scale(noise, gain)
+                sigma = sensor["sigma_m"] * gain
             self.detections += 1
-            gain = 0.6 + 0.4 * distance / maximum
-            noise = scale(noise, gain)
             position = add(particle.position, noise)
             self.position_error_squared += noise[0] ** 2 + noise[1] ** 2
 
@@ -207,14 +291,31 @@ class Simulation:
                                  self.model["flow"]["speed_cap_m_s"])
             else:
                 velocity = ZERO
-            self.tracks[particle.identifier] = Track(position, velocity, self.time, sensor["sigma_m"] * gain)
+            self.tracks[particle.identifier] = Track(position, velocity, self.time, sigma)
+        if table and sensing:
+            self.add_false_alarms(table, sensing)
         self.tracks = {identifier: track for identifier, track in self.tracks.items()
                        if self.time - track.last_seen <= sensor["track_ttl_s"] + 1e-8}
+
+    def add_false_alarms(self, table: SensorTable, sensing: list[Vessel]):
+        """Spurious detections, uniform over the sensed disc of a randomly chosen vessel."""
+        for _ in range(poisson(self.false_alarm_random, table.false_alarms)):
+            vessel = sensing[self.false_alarm_random.randrange(len(sensing))]
+            radius = table.maximum * math.sqrt(self.false_alarm_random.random())
+            angle = 2 * math.pi * self.false_alarm_random.random()
+            position = bounded(add(vessel.position, (radius * math.cos(angle), radius * math.sin(angle))),
+                               self.dimensions)
+            self.false_alarm_count += 1
+            self.tracks[1_000_000 + self.false_alarm_count] = Track(position, ZERO, self.time, table.sigma(radius))
 
     def plan(self):
         settings = self.model["controller"]
         if not self.vessels:
             return
+        if self.schedule:
+            for vessel in self.vessels:
+                if self.stopped(vessel):
+                    vessel.target, vessel.aim, vessel.assignment, vessel.role = vessel.position, None, None, "failed"
         locations = [bounded(add(t.position, scale(t.velocity, self.time - t.last_seen)),
                              self.dimensions) for t in self.tracks.values()]
         labels = dbscan(locations, settings["cluster_radius_m"], settings["min_samples"])
@@ -244,7 +345,9 @@ class Simulation:
                 identifier = min(identifier for identifier, _ in section)
                 targets.append((identifier, target, aim, len(section), "herd" if len(members) > 1 else "isolate"))
 
-        fleet = list(self.vessels)
+        # Vessels that are stopped or out of contact keep their last plan.
+        fleet = [v for v in self.vessels if not (self.stopped(v) or self.offline(v))] if self.schedule \
+            else list(self.vessels)
         while fleet and targets:
             def cost(pair):
                 vessel, target = pair
@@ -298,7 +401,13 @@ class Simulation:
         old = [vessel.position for vessel in self.vessels]
         radius = settings["radius_m"]
         for vessel in self.vessels:
-            desired = limit(scale(sub(vessel.target, vessel.position), settings["position_gain_s_inv"]),
+            if self.stopped(vessel):
+                vessel.velocity = ZERO
+                continue
+            target = vessel.target
+            if self.obstacles:
+                target = bounded(push_out(target, self.obstacles, radius + 0.05), self.dimensions, radius)
+            desired = limit(scale(sub(target, vessel.position), settings["position_gain_s_inv"]),
                             settings["speed_m_s"])
             avoid = ZERO
             for other in self.vessels:
@@ -312,12 +421,25 @@ class Simulation:
                     lateral = (-away[1], away[0])
                     force = 1 - distance / settings["avoidance_range_m"]
                     avoid = add(avoid, scale(add(away, scale(lateral, 0.75)), settings["speed_m_s"] * force))
+            for obstacle in self.obstacles:
+                gap = obstacle.distance(vessel.position) - radius
+                if gap < settings["avoidance_range_m"]:
+                    # Slide around the obstacle on the side the vessel is already heading.
+                    away = obstacle.normal(vessel.position)
+                    lateral = (-away[1], away[0])
+                    if sum(a * b for a, b in zip(desired, lateral)) < 0:
+                        lateral = scale(lateral, -1)
+                    force = min(1.0, 1 - max(gap, 0.0) / settings["avoidance_range_m"])
+                    avoid = add(avoid, scale(add(away, scale(lateral, 0.75)), settings["speed_m_s"] * force))
             command = limit(add(desired, avoid), settings["speed_m_s"])
             acceleration = limit(sub(command, vessel.velocity), settings["acceleration_m_s2"] * dt)
             vessel.velocity = add(vessel.velocity, acceleration)
 
         proposed = [bounded(add(v.position, scale(v.velocity, dt)), self.dimensions, radius)
                     for v in self.vessels]
+        if self.obstacles:
+            proposed = [bounded(push_out(point, self.obstacles, radius), self.dimensions, radius)
+                        for point in proposed]
         # Repeat because stopping one vessel can affect a different encounter.
         while True:
             blocked = set()
@@ -345,10 +467,17 @@ class Simulation:
             vessel.position = proposed[index]
             vessel.velocity = scale(displacement, 1 / dt)
             self.distance += norm(displacement)
-            fraction = norm(vessel.velocity) / settings["speed_m_s"]
-            self.propulsion_wh += (settings["idle_w"] + settings["propulsion_w"] * fraction ** 3) * dt / 3600
+            if self.stopped(vessel):
+                # A stopped vessel's draw is excluded from the energy total.
+                vessel.jet = ZERO
+                continue
+            if self.power:
+                self.propulsion_wh += self.power.propulsion_w(norm(vessel.velocity)) * dt / 3600
+            else:
+                fraction = norm(vessel.velocity) / settings["speed_m_s"]
+                self.propulsion_wh += (settings["idle_w"] + settings["propulsion_w"] * fraction ** 3) * dt / 3600
             vessel.jet = ZERO
-            if self.jets and vessel.aim is not None:
+            if self.jets and vessel.aim is not None and (not self.schedule or self.can_jet(vessel)):
                 axis = sub(vessel.aim, vessel.position)
                 direction = unit(sub(self.collector, vessel.aim))
                 alignment = sum(a * b for a, b in zip(unit(axis), direction))
@@ -356,7 +485,8 @@ class Simulation:
                 if (flow["jet_min_aim_range_m"] <= norm(axis) <= flow["jet_max_aim_range_m"]
                         and alignment >= flow["jet_min_alignment"]):
                     vessel.jet = unit(axis)
-                    self.jet_wh += flow["jet_power_w"] * dt / 3600
+                    power = self.power.jet(flow["jet_speed_m_s"]) if self.power else flow["jet_power_w"]
+                    self.jet_wh += power * dt / 3600
 
     def flow_at(self, position: Vector, active_jets: list[Vessel]) -> Vector:
         flow = self.model["flow"]
@@ -374,7 +504,8 @@ class Simulation:
             offset_y = position[1] - vessel.position[1]
             jet_x, jet_y = vessel.jet
             along = offset_x * jet_x + offset_y * jet_y
-            if 0 < along < flow["jet_range_m"]:
+            if 0 < along < flow["jet_range_m"] and not (
+                    self.obstacles and line_blocked(vessel.position, position, self.obstacles)):
                 across = offset_y * jet_x - offset_x * jet_y
                 width = flow["jet_width_m"] + flow["jet_spread"] * along
                 strength = flow["jet_speed_m_s"] * math.exp(
@@ -389,12 +520,28 @@ class Simulation:
         active_jets = [v for v in self.vessels if v.jet != ZERO]
         eligible = []
         for particle in self.particles:
+            # Draw the same sequence for every fleet, even after capture.
+            chance = self.vertical_random.random() if self.vertical else None
             if particle.captured_at is not None:
                 continue
-            drift = scale(self.flow_at(particle.position, active_jets), particle.mobility)
+            if particle.state == "bed":
+                particle.velocity = ZERO
+                self.release_from_bed(particle, chance, dt)
+                continue
+            if particle.state == "submerged":
+                # Below the surface only the ambient current moves debris; the intake and jets act at the surface.
+                drift = limit(tuple(self.model["domain"]["ambient_current_m_s"]), self.model["flow"]["speed_cap_m_s"])
+            else:
+                drift = scale(self.flow_at(particle.position, active_jets), particle.mobility)
             next_position = bounded(add(particle.position, scale(drift, dt)), self.dimensions)
+            if self.obstacles:
+                next_position = bounded(push_out(next_position, self.obstacles), self.dimensions)
             particle.velocity = scale(sub(next_position, particle.position), 1 / dt)
             particle.position = next_position
+            if self.vertical:
+                self.move_vertically(particle, chance, dt)
+                if particle.state != "surface":
+                    continue
             distance = norm(sub(particle.position, self.collector))
             if distance <= collector["capture_radius_m"]:
                 eligible.append((distance, particle.identifier, particle))
@@ -403,7 +550,29 @@ class Simulation:
             particle.velocity = ZERO
             self.current_credit -= 1
             self.tracks.pop(particle.identifier, None)
-        self.pump_wh += collector["power_w"] * dt / 3600
+        pump = self.power.collector(collector["inflow_m_s"]) if self.power else collector["power_w"]
+        self.pump_wh += pump * dt / 3600
+
+    def move_vertically(self, particle: Particle, chance: float, dt: float):
+        settings = self.vertical
+        material = particle.material
+        if particle.state == "surface":
+            if chance < 1 - math.exp(-settings["resink_rate_s_inv"][material] * dt):
+                particle.state = "submerged"
+                particle.depth = min(settings["resink_depth_m"], settings["water_depth_m"])
+                self.resink_events += 1
+            return
+        particle.depth -= settings["rise_velocity_m_s"][material] * dt
+        if particle.depth <= 0:
+            particle.depth, particle.state = 0.0, "surface"
+            self.surfacing_events += 1
+        elif particle.depth >= settings["water_depth_m"]:
+            particle.depth, particle.state = settings["water_depth_m"], "bed"
+
+    def release_from_bed(self, particle: Particle, chance: float, dt: float):
+        if chance < 1 - math.exp(-self.vertical["bed_release_rate_s_inv"][particle.material] * dt):
+            particle.state = "submerged"
+            self.release_events += 1
 
     def snapshot(self):
         return {
@@ -412,7 +581,7 @@ class Simulation:
             "vessels": [(v.identifier, *v.position, *v.velocity, *v.jet, v.role) for v in self.vessels],
             "tracks": [(identifier, *t.position, *t.velocity, t.last_seen, t.sigma)
                        for identifier, t in sorted(self.tracks.items())],
-        }
+        } | ({"debris_vertical": [(p.identifier, p.depth, p.state) for p in self.particles]} if self.vertical else {})
 
     def run(self, dt: float, duration: float, sample: float):
         scan = self.model["sensor"]["interval_s"]
@@ -460,4 +629,18 @@ class Simulation:
                                    if self.detections else None),
             "collision_pair_steps": self.collision_steps, "prevented_pair_moves": self.prevented_pairs,
             "minimum_separation_m": self.minimum_separation,
+        } | (self.extension_metrics() if self.extended else {})
+
+    def extension_metrics(self):
+        uncaptured = [p for p in self.particles if p.captured_at is None]
+        return {
+            "failed_vessels": sum(self.stopped(v) for v in self.vessels),
+            "false_alarms": self.false_alarm_count,
+            "end_surface": sum(p.state == "surface" for p in uncaptured),
+            "end_submerged": sum(p.state == "submerged" for p in uncaptured),
+            "end_bed": sum(p.state == "bed" for p in uncaptured),
+            "resink_events": self.resink_events, "surfacing_events": self.surfacing_events,
+            "bed_release_events": self.release_events,
+            "debris_touching_obstacles": sum(
+                min((o.distance(p.position) for o in self.obstacles), default=1.0) <= 1e-6 for p in uncaptured),
         }

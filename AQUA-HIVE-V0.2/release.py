@@ -200,7 +200,7 @@ def archive(path):
     for folder in folders:
         files.update(published_files(folder))
     legacy=ROOT.parent/"AQUA-HIVE-V0.1"
-    files.update([legacy/"model.py", legacy/"config"/"defaults.json"])
+    files.update([legacy/"model.py", legacy/"features.py", legacy/"config"/"defaults.json"])
     files.update((legacy/"scenarios").glob("*.json"))
     excluded={"dynamicCode","__pycache__","lnInclude"}
     with ZipFile(path,"w",compression=ZIP_DEFLATED,compresslevel=6) as bundle:
