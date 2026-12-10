@@ -7,10 +7,12 @@ if not exist "AQUA-HIVE-V0.1\verify.py" (
     pause
     exit /b 2
 )
-wsl.exe -d Ubuntu-24.04 -u aqua-sim --exec python3 -B AQUA-HIVE-V0.3/pipeline.py all
+set "AQUA_MODE=%~1"
+if not defined AQUA_MODE set "AQUA_MODE=all"
+wsl.exe -d Ubuntu-24.04 -u aqua-sim --exec python3 -B AQUA-HIVE-V0.3/pipeline.py %AQUA_MODE%
 set "AQUA_EXIT=%ERRORLEVEL%"
 echo.
 echo V0.3 finished with status %AQUA_EXIT%.
 popd
-pause
+if "%~1"=="" pause
 exit /b %AQUA_EXIT%
