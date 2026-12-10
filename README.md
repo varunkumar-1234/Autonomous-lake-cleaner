@@ -11,7 +11,7 @@ Digital simulation of plastic debris uplift, detection, and recovery by uncrewed
 ## Reproduce and review
 
 - Review code, reports and comparison CSVs in this Git tree. A source checkout is not the full replay or verification bundle.
-- Use [GitHub Releases](../../releases) for versioned ZIP downloads. For V0.3, extract the reproducible suite into a fresh folder and keep its three sibling version directories together. Follow the V0.3 launch guide. Do not overlay version archives into an existing checkout.
+- Use [the collaboration prerelease](https://github.com/varunkumar-1234/Autonomous-lake-cleaner/releases/tag/aqua-hive-v0.3-collaboration-preview) for versioned ZIP downloads. For V0.3, extract the reproducible suite into a fresh folder and keep its three sibling version directories together. Follow the V0.3 launch guide. Do not overlay version archives into an existing checkout.
 - The full 180-second 3D comparison has **not** qualified: the short moving startup passed, but mesh and time-step force changes did not meet the 10% convergence target. The completed 180-second runs used the depth-averaged model.
 
 ## Contribute
