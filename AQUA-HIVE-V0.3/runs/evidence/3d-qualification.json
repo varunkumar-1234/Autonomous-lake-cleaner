@@ -1,0 +1,399 @@
+{
+  "scope": "Original three-dimensional air/water hull CFD",
+  "axial_refinement": {
+    "medium_axial_n": -0.97652251,
+    "fine_axial_n": -1.213536,
+    "relative_axial_change_percent": 24.271175274802413,
+    "axial_target_percent": 10.0,
+    "water_balance_percent": [
+      0.11016798767230379,
+      0.11351234967022533
+    ],
+    "pass": false
+  },
+  "geometric_axial_refinement": {
+    "medium_axial_n": -1.1123104,
+    "fine_axial_n": -0.90489407,
+    "relative_axial_change_percent": 18.64734250439445,
+    "axial_target_percent": 10.0,
+    "water_balance_percent": [
+      0.11098846304998687,
+      0.11391850550088384
+    ],
+    "pass": false
+  },
+  "boundary_axial_refinement": {
+    "medium_axial_n": 2.12158356,
+    "fine_axial_n": 1.12141188,
+    "relative_axial_change_percent": 47.14269561930429,
+    "axial_target_percent": 10.0,
+    "water_balance_percent": [
+      0.044300500205497084,
+      0.02412199143282836
+    ],
+    "pass": false
+  },
+  "extended_axial_refinement": {
+    "medium_axial_n": -0.75057788,
+    "fine_axial_n": -0.8819521,
+    "relative_axial_change_percent": 17.50307642959049,
+    "axial_target_percent": 10.0,
+    "water_balance_percent": [
+      0.11212864718173818,
+      0.11623890736690112
+    ],
+    "pass": false
+  },
+  "extended_time_refinement": {
+    "medium_axial_n": -0.8819521,
+    "fine_axial_n": -1.13963316,
+    "relative_axial_change_percent": 29.217126417636514,
+    "axial_target_percent": 10.0,
+    "water_balance_percent": [
+      0.11623890736690112,
+      0.05770243576663244
+    ],
+    "pass": false
+  },
+  "final_axial_refinement": {
+    "medium_axial_n": -0.41521476,
+    "fine_axial_n": -1.13963316,
+    "relative_axial_change_percent": 174.4683642749116,
+    "axial_target_percent": 10.0,
+    "water_balance_percent": [
+      0.0565127706028352,
+      0.05770243576663244
+    ],
+    "pass": false
+  },
+  "final_time_refinement": {
+    "medium_axial_n": -1.13963316,
+    "fine_axial_n": -1.81160212,
+    "relative_axial_change_percent": 58.963619486116045,
+    "axial_target_percent": 10.0,
+    "water_balance_percent": [
+      0.05770243576663244,
+      0.028938370196333385
+    ],
+    "pass": false
+  },
+  "moving_hull_force_refinement": {
+    "terminal_body_axis_forces_N": {
+      "coarse": [
+        -1.1491197862460245,
+        0.12019677929410953,
+        -0.7223777906562581
+      ],
+      "medium": [
+        0.6737035052076836,
+        1.3693368726819328,
+        0.6313399374387004
+      ],
+      "fine": [
+        0.2044444590756964,
+        0.7411621436965734,
+        -0.03297998750846777
+      ],
+      "fine-half": [
+        0.21192941386677785,
+        0.6108619054510628,
+        -0.09858611288166301
+      ]
+    },
+    "medium_to_fine_percent": [
+      69.65364474203352,
+      45.874374780768115,
+      105.22380821372796
+    ],
+    "fine_time_step_halving_percent": [
+      3.6611189292785538,
+      17.580530704878342,
+      198.92707769022215
+    ],
+    "startup_pass": false
+  },
+  "moving_startups": [
+    {
+      "name": "diagnostic-cutcell",
+      "exit_code": 1,
+      "actual_solver_end_s": 0.00115011576,
+      "peak_reported_speed_m_s": 10.238980274339621,
+      "exchange_epochs": 1,
+      "missing_velocity_samples": 0,
+      "solver_process_exit_code": 1,
+      "last_field_sample_s": null,
+      "peak_field_speed_m_s": null,
+      "diagnostic": "Vessel 1 exceeded the diagnostic motion envelope: velocity (-0.0915529643 9.78159591 -3.02468454), angular velocity (-1.87564518 -1.83554883 -1.47280187)",
+      "solver_ended": false,
+      "pass": false
+    },
+    {
+      "name": "diagnostic-fixed-overset",
+      "exit_code": 124,
+      "actual_solver_end_s": 0.00107337787,
+      "peak_reported_speed_m_s": null,
+      "exchange_epochs": 0,
+      "missing_velocity_samples": null,
+      "solver_process_exit_code": null,
+      "last_field_sample_s": null,
+      "peak_field_speed_m_s": null,
+      "diagnostic": null,
+      "solver_ended": false,
+      "pass": false
+    },
+    {
+      "name": "diagnostic-geometric",
+      "exit_code": 1,
+      "actual_solver_end_s": null,
+      "peak_reported_speed_m_s": null,
+      "exchange_epochs": 0,
+      "missing_velocity_samples": null,
+      "solver_process_exit_code": null,
+      "last_field_sample_s": null,
+      "peak_field_speed_m_s": null,
+      "diagnostic": null,
+      "solver_ended": false,
+      "pass": false
+    },
+    {
+      "name": "diagnostic-geometric-final",
+      "exit_code": 1,
+      "actual_solver_end_s": null,
+      "peak_reported_speed_m_s": null,
+      "exchange_epochs": 0,
+      "missing_velocity_samples": null,
+      "solver_process_exit_code": null,
+      "last_field_sample_s": null,
+      "peak_field_speed_m_s": null,
+      "diagnostic": null,
+      "solver_ended": false,
+      "pass": false
+    },
+    {
+      "name": "diagnostic-hardware-baffles",
+      "exit_code": 124,
+      "actual_solver_end_s": 0.025,
+      "peak_reported_speed_m_s": 0.009587941467795822,
+      "exchange_epochs": 1,
+      "missing_velocity_samples": 0,
+      "solver_process_exit_code": 0,
+      "last_field_sample_s": 0.025,
+      "peak_field_speed_m_s": 4.807872089,
+      "diagnostic": null,
+      "solver_ended": true,
+      "pass": false
+    },
+    {
+      "name": "diagnostic-hardware-baffles-retry",
+      "exit_code": 0,
+      "actual_solver_end_s": 0.025,
+      "peak_reported_speed_m_s": 0.009587941467795822,
+      "exchange_epochs": 1,
+      "missing_velocity_samples": 0,
+      "solver_process_exit_code": 0,
+      "last_field_sample_s": 0.025,
+      "peak_field_speed_m_s": 4.807872089,
+      "diagnostic": null,
+      "solver_ended": true,
+      "pass": false
+    },
+    {
+      "name": "diagnostic-hardware-pump",
+      "exit_code": 0,
+      "actual_solver_end_s": 0.025,
+      "peak_reported_speed_m_s": 0.009671767175859878,
+      "exchange_epochs": 1,
+      "missing_velocity_samples": 0,
+      "solver_process_exit_code": 0,
+      "last_field_sample_s": 0.025,
+      "peak_field_speed_m_s": 4.181809553,
+      "diagnostic": null,
+      "solver_ended": true,
+      "pass": false
+    },
+    {
+      "name": "diagnostic-inverse-cut-moving",
+      "exit_code": 1,
+      "actual_solver_end_s": 0.00115011576,
+      "peak_reported_speed_m_s": 10.238980274339621,
+      "exchange_epochs": 1,
+      "missing_velocity_samples": 0,
+      "solver_process_exit_code": 1,
+      "last_field_sample_s": 0.00115011492,
+      "peak_field_speed_m_s": 1437171.223,
+      "diagnostic": "Vessel 1 exceeded the diagnostic motion envelope: velocity (-0.0915529643 9.78159591 -3.02468454), angular velocity (-1.87564518 -1.83554883 -1.47280187)",
+      "solver_ended": false,
+      "pass": false
+    },
+    {
+      "name": "diagnostic-passive",
+      "exit_code": 0,
+      "actual_solver_end_s": 0.00115010287,
+      "peak_reported_speed_m_s": 31421775.417970598,
+      "exchange_epochs": 0,
+      "missing_velocity_samples": null,
+      "solver_process_exit_code": null,
+      "last_field_sample_s": null,
+      "peak_field_speed_m_s": null,
+      "diagnostic": null,
+      "solver_ended": false,
+      "pass": false
+    },
+    {
+      "name": "diagnostic-relaxed",
+      "exit_code": 1,
+      "actual_solver_end_s": 0.00263691934,
+      "peak_reported_speed_m_s": 7.574407855437308,
+      "exchange_epochs": 1,
+      "missing_velocity_samples": 0,
+      "solver_process_exit_code": 1,
+      "last_field_sample_s": null,
+      "peak_field_speed_m_s": null,
+      "diagnostic": "Vessel 1 exceeded the diagnostic motion envelope: velocity (0.0523171085 6.45313433 -3.96557379), angular velocity (-5.28058184 0.041611315 -0.203662474)",
+      "solver_ended": false,
+      "pass": false
+    },
+    {
+      "name": "diagnostic-small-step",
+      "exit_code": 1,
+      "actual_solver_end_s": 0.00115010191,
+      "peak_reported_speed_m_s": 10.375718524290463,
+      "exchange_epochs": 1,
+      "missing_velocity_samples": 0,
+      "solver_process_exit_code": 1,
+      "last_field_sample_s": null,
+      "peak_field_speed_m_s": null,
+      "diagnostic": "Vessel 1 exceeded the diagnostic motion envelope: velocity (-0.085514891 9.89481012 -3.12105027), angular velocity (-1.99177167 -1.8472612 -1.44383543)",
+      "solver_ended": false,
+      "pass": false
+    },
+    {
+      "name": "diagnostic-tracked-moving",
+      "exit_code": 1,
+      "actual_solver_end_s": null,
+      "peak_reported_speed_m_s": null,
+      "exchange_epochs": 0,
+      "missing_velocity_samples": null,
+      "solver_process_exit_code": null,
+      "last_field_sample_s": null,
+      "peak_field_speed_m_s": null,
+      "diagnostic": null,
+      "solver_ended": false,
+      "pass": false
+    },
+    {
+      "name": "diagnostic-tracking-configured",
+      "exit_code": 1,
+      "actual_solver_end_s": 0.00117019715,
+      "peak_reported_speed_m_s": 10.147234564278843,
+      "exchange_epochs": 1,
+      "missing_velocity_samples": 0,
+      "solver_process_exit_code": 1,
+      "last_field_sample_s": 0.0011701963,
+      "peak_field_speed_m_s": 1422407.962,
+      "diagnostic": "Vessel 1 exceeded the diagnostic motion envelope: velocity (-0.0906078048 9.69825332 -2.98362901), angular velocity (-1.83839764 -1.81754666 -1.4604126)",
+      "solver_ended": false,
+      "pass": false
+    },
+    {
+      "name": "diagnostic-tracking-cut-moving",
+      "exit_code": 1,
+      "actual_solver_end_s": 0.0003,
+      "peak_reported_speed_m_s": 9.827515069111166e-05,
+      "exchange_epochs": 1,
+      "missing_velocity_samples": 0,
+      "solver_process_exit_code": 1,
+      "last_field_sample_s": null,
+      "peak_field_speed_m_s": null,
+      "diagnostic": null,
+      "solver_ended": false,
+      "pass": false
+    },
+    {
+      "name": "diagnostic-volume-cut-fixed",
+      "exit_code": 0,
+      "actual_solver_end_s": 0.012,
+      "peak_reported_speed_m_s": null,
+      "exchange_epochs": 0,
+      "missing_velocity_samples": null,
+      "solver_process_exit_code": 0,
+      "last_field_sample_s": 0.012,
+      "peak_field_speed_m_s": 1.689390435,
+      "diagnostic": null,
+      "solver_ended": true,
+      "pass": false
+    },
+    {
+      "name": "diagnostic-volume-cut-moving",
+      "exit_code": 1,
+      "actual_solver_end_s": 0.0100135904,
+      "peak_reported_speed_m_s": 0.003959355585241438,
+      "exchange_epochs": 0,
+      "missing_velocity_samples": null,
+      "solver_process_exit_code": null,
+      "last_field_sample_s": 0.00951698806,
+      "peak_field_speed_m_s": 1.115080076,
+      "diagnostic": null,
+      "solver_ended": false,
+      "pass": false
+    },
+    {
+      "name": "diagnostic-volume-extended",
+      "exit_code": 127,
+      "actual_solver_end_s": null,
+      "peak_reported_speed_m_s": null,
+      "exchange_epochs": 2,
+      "missing_velocity_samples": 0,
+      "solver_process_exit_code": 0,
+      "last_field_sample_s": 0.12,
+      "peak_field_speed_m_s": 4.981118772,
+      "diagnostic": null,
+      "solver_ended": false,
+      "pass": false
+    },
+    {
+      "name": "diagnostic-volume-fixed",
+      "exit_code": 1,
+      "actual_solver_end_s": null,
+      "peak_reported_speed_m_s": null,
+      "exchange_epochs": 0,
+      "missing_velocity_samples": null,
+      "solver_process_exit_code": null,
+      "last_field_sample_s": null,
+      "peak_field_speed_m_s": null,
+      "diagnostic": null,
+      "solver_ended": false,
+      "pass": false
+    },
+    {
+      "name": "diagnostic-volume-moving",
+      "exit_code": 1,
+      "actual_solver_end_s": null,
+      "peak_reported_speed_m_s": null,
+      "exchange_epochs": 0,
+      "missing_velocity_samples": null,
+      "solver_process_exit_code": null,
+      "last_field_sample_s": null,
+      "peak_field_speed_m_s": null,
+      "diagnostic": null,
+      "solver_ended": false,
+      "pass": false
+    },
+    {
+      "name": "diagnostic-volume-startup-retry",
+      "exit_code": 0,
+      "actual_solver_end_s": 0.12,
+      "peak_reported_speed_m_s": 0.04818927792267904,
+      "exchange_epochs": 2,
+      "missing_velocity_samples": 0,
+      "solver_process_exit_code": 0,
+      "last_field_sample_s": 0.12,
+      "peak_field_speed_m_s": 4.981118772,
+      "diagnostic": null,
+      "solver_ended": true,
+      "pass": true
+    }
+  ],
+  "stable_candidate": "diagnostic-volume-startup-retry",
+  "qualified_for_180_s": false
+}

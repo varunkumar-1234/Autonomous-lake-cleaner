@@ -1,0 +1,110 @@
+{
+  "case": "launcher-pilot",
+  "actual_solver_end_s": 4.0,
+  "exit_code": 0,
+  "solver_ended": true,
+  "pressure_plus_viscous_force_n": [
+    -11.27601418,
+    -1.26984675,
+    2225.107312
+  ],
+  "force_time_s": 4.0,
+  "wall_clock": "0:32.38",
+  "peak_memory_kib": 103288,
+  "mesh_cells": 10854,
+  "strict_concave_cells": 856,
+  "max_recorded_courant": 0.256796732,
+  "gauge_velocity_m_s": [
+    [
+      0.252607125,
+      0.00244480974,
+      -0.00043795664
+    ],
+    [
+      0.217178353,
+      -0.00745897473,
+      -0.00447397305
+    ],
+    [
+      0.276369295,
+      0.0341240894,
+      0.0510444279
+    ],
+    [
+      0.151104815,
+      -0.0345616683,
+      0.0421871903
+    ],
+    [
+      0.233731449,
+      0.0228053143,
+      0.0420991219
+    ],
+    [
+      0.397347311,
+      -0.0384653052,
+      0.0744178032
+    ],
+    [
+      0.23379711,
+      0.00501807839,
+      0.0101648215
+    ],
+    [
+      0.376483916,
+      -0.00574177306,
+      0.0106220376
+    ],
+    [
+      0.25775738,
+      -0.00360930453,
+      -0.00389609854
+    ],
+    [
+      0.270260791,
+      0.0152744819,
+      -0.0265954827
+    ]
+  ],
+  "gauge_time_s": 4.0,
+  "device_flows": {},
+  "water_balance": {
+    "time_from_s": 0.01,
+    "time_to_s": 4.0,
+    "volume_change_m3": -0.030070099999988997,
+    "net_outflow_m3": 0.05149057790161579,
+    "inflow_volume_m3": 19.92499655042805,
+    "water_volume_balance_percent": 0.10750555387758205
+  },
+  "first_hull_reported_cg_m": null,
+  "last_reported_cg_m": null,
+  "definition": {
+    "scope": "prescribed stationary hull and fixed hardware CFD, OpenCFD interFoam",
+    "dimensions_m": [
+      12,
+      8,
+      2.5
+    ],
+    "mesh": "coarse",
+    "background_cells": [
+      27,
+      18,
+      8
+    ],
+    "target_current_m_s": 0.25,
+    "heading": "following",
+    "inlet": "west",
+    "outlet": "east",
+    "ramp_s": 0.0,
+    "duration_s": 4.0,
+    "dt_max_s": 0.01,
+    "hulls": 1,
+    "hardware": "clear",
+    "collector": false,
+    "boundary_pump_flows_m3_s": {},
+    "water_density_kg_m3": 998.2,
+    "air_density_kg_m3": 1.204,
+    "nominal_planform_area_m2": 96,
+    "solver": "OpenCFD v2606 interFoam"
+  }
+}
