@@ -10,6 +10,8 @@ Double-click **Run-AQUA-HIVE.cmd**. It uses Ubuntu 24.04 in WSL2 and the **aqua-
 
 The same file accepts these modes from a Command Prompt opened in the extracted folder.
 
+Observed runs from clean extractions, including the root launcher's numerical-gate exit, are recorded in **LAUNCHER-VALIDATION.md**.
+
 ~~~bat
 Run-AQUA-HIVE.cmd verify
 Run-AQUA-HIVE.cmd pilot
