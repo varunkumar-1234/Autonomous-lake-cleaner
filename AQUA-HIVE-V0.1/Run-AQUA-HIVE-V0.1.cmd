@@ -8,6 +8,14 @@ if errorlevel 1 (
     pause
     exit /b 2
 )
+if not exist "results\playback.html" goto buildbaseline
+if not exist "results\trajectories.zip" goto buildbaseline
+goto verify
+:buildbaseline
+echo Building the archived V0.1 replay for verification.
+python -B run.py batch --out results
+if errorlevel 1 goto fail
+:verify
 python -B verify.py
 if errorlevel 1 goto fail
 python -B run.py batch --out reproduced-results
