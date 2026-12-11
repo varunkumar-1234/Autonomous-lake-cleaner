@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AQUA-HIVE V0.1 · Simulation playback</title>
+<style>
+:root { color-scheme: dark; --bg:#091823; --ink:#f2f7fa; --muted:#adc1d0; --border:#264351; --teal:#38cdbd; --amber:#f6ba50; --blue:#7c9cfc; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,sans-serif; }
+main { max-width:1040px; margin:auto; padding:28px clamp(14px,4vw,42px) 44px; }
+h1 { margin:0; font-size:clamp(30px,5vw,51px); letter-spacing:-.04em; }
+p { margin:.6rem 0 1.2rem; color:var(--muted); }
+.config { display:flex; gap:12px 20px; flex-wrap:wrap; margin:1.5rem 0 1rem; }
+label { font-size:.85rem; color:var(--muted); }
+.config label { display:grid; gap:6px; }
+select,button { background:#142f3d; border:1px solid #426576; color:var(--ink); padding:8px 11px; font:inherit; border-radius:7px; }
+button { min-width:76px; cursor:pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--teal); outline-offset:3px; }
+figure { margin:0; }
+canvas { display:block; width:100%; height:auto; border:1px solid var(--border); border-radius:10px; background:#0b202b; }
+.controls { display:flex; align-items:center; gap:13px; margin:12px 0; }
+.controls label { flex:1; display:flex; align-items:center; gap:9px; }
+input[type=range] { flex:1; min-width:60px; accent-color:var(--teal); }
+output { min-width:5em; font-variant-numeric:tabular-nums; color:var(--ink); }
+figcaption { display:flex; flex-wrap:wrap; gap:8px 19px; font-size:.84rem; color:var(--muted); }
+.key { display:inline-block; width:.7em; height:.7em; border-radius:50%; margin-right:6px; background:var(--key); }
+.stats { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin:20px 0 0; }
+.stats div { border-top:1px solid var(--border); padding-top:10px; }
+dt { color:var(--muted); font-size:.8rem; }
+dd { margin:3px 0 0; font-size:clamp(17px,2.6vw,26px); font-weight:650; }
+small { display:block; color:var(--muted); margin-top:18px; }
+</style>
+<main>
+  <h1>AQUA-HIVE V0.1</h1>
+  <p>Surface debris recovery · reduced-order simulation</p>
+  <div class="config">
+    <label>Debris layout<select id="scenario"></select></label>
+    <label>Fleet configuration<select id="fleet"></select></label>
+    <label>Playback speed<select id="speed"><option value="2">2×</option><option value="5">5×</option><option value="10" selected>10×</option><option value="20">20×</option></select></label>
+  </div>
+  <figure>
+    <canvas id="water" width="890" height="588" aria-label="Top-down view of particles, vessels and collector">
+      The accompanying CSV files contain the trajectory data.
+    </canvas>
+    <div class="controls">
+      <button type="button" id="play">Play</button>
+      <label>Time<input type="range" id="time" min="0" value="0" step="1"></label>
+      <output id="clock" for="time"></output>
+    </div>
+    <figcaption>
+      <span><i class="key" style="--key:var(--amber)"></i>Uncaptured debris</span>
+      <span><i class="key" style="--key:var(--blue)"></i>USV and active jet direction</span>
+      <span><i class="key" style="--key:var(--teal)"></i>Collector and intake influence</span>
+      <span>Grid spacing 5 m</span>
+    </figcaption>
+  </figure>
+  <dl class="stats">
+    <div><dt>Captured at current time</dt><dd id="caught"></dd></div>
+    <div><dt>Final recovery</dt><dd id="recovery"></dd></div>
+    <div><dt>Modeled energy per run</dt><dd id="energy"></dd></div>
+  </dl>
+  <small id="seed"></small>
+</main>
+<script id="data" type="application/json">/* EMBEDDED_DATA */</script>
+<script>
+const data = JSON.parse(document.getElementById('data').textContent);
+const field = document.getElementById('water');
+const ctx = field.getContext('2d');
+const scenarios = document.getElementById('scenario');
+const fleets = document.getElementById('fleet');
+const time = document.getElementById('time');
+const speed = document.getElementById('speed');
+const play = document.getElementById('play');
+let run, timer = null;
+for (const item of data) {
+  if (![...scenarios.options].some(option => option.value === item.id)) {
+    scenarios.add(new Option(item.id + ' · ' + item.name, item.id));
+  }
+}
+
+function line(x, y, x2, y2, color, width = 1) {
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x2, y2);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+
+function circle(x, y, radius, color, filled = true) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, 2 * Math.PI);
+  if (filled) {
+    ctx.fillStyle = color;
+    ctx.fill();
+  } else {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+}
+
+function draw() {
+  const frame = run.frames[Number(time.value)];
+  const [width, height] = run.dimensions;
+  const scale = Math.min((field.width - 52) / width, (field.height - 52) / height);
+  const x = coordinate => 26 + scale * coordinate;
+  const y = coordinate => field.height - 26 - scale * coordinate;
+  ctx.fillStyle = '#0b202b';
+  ctx.fillRect(0, 0, field.width, field.height);
+  for (let i = 0; i <= width; i += 5) line(x(i), y(0), x(i), y(height), '#1b3948');
+  for (let i = 0; i <= height; i += 5) line(x(0), y(i), x(width), y(i), '#1b3948');
+  ctx.strokeStyle = '#547384';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x(0), y(height), width * scale, height * scale);
+
+  const [cx, cy, capture, influence] = run.collector;
+  ctx.setLineDash([6, 5]);
+  circle(x(cx), y(cy), influence * scale, '#2c7778', false);
+  ctx.setLineDash([]);
+  circle(x(cx), y(cy), capture * scale, '#38cdbd', false);
+  circle(x(cx), y(cy), 5, '#38cdbd');
+  ctx.fillStyle = '#c5ece9';
+  ctx.font = '15px system-ui';
+  ctx.textAlign = 'right';
+  ctx.fillText('Collector', x(cx) - 7, y(cy) - capture * scale - 8);
+
+  let caught = 0;
+  for (const [px, py, captured] of frame[1]) {
+    if (captured) caught++;
+    else circle(x(px), y(py), 4.5, '#f6ba50');
+  }
+  for (const [vx, vy, ux, uy] of frame[2]) {
+    if (ux || uy) {
+      const a = x(vx + 4 * ux), b = y(vy + 4 * uy);
+      line(x(vx), y(vy), a, b, '#8dc5e8', 2);
+      line(a, b, a - 9 * ux - 4 * uy, b + 9 * uy - 4 * ux, '#8dc5e8', 2);
+      line(a, b, a - 9 * ux + 4 * uy, b + 9 * uy + 4 * ux, '#8dc5e8', 2);
+    }
+    circle(x(vx), y(vy), 6, '#7c9cfc');
+  }
+  document.getElementById('clock').textContent = frame[0] + ' s';
+  document.getElementById('caught').textContent = caught + ' / ' + frame[1].length;
+}
+
+function stop() {
+  clearInterval(timer);
+  timer = null;
+  play.textContent = 'Play';
+}
+
+function start() {
+  if (Number(time.value) >= Number(time.max)) time.value = 0;
+  draw();
+  play.textContent = 'Pause';
+  const frameSeconds = run.frames[1][0] - run.frames[0][0];
+  timer = setInterval(() => {
+    time.value = Number(time.value) + 1;
+    draw();
+    if (Number(time.value) >= Number(time.max)) stop();
+  }, 1000 * frameSeconds / Number(speed.value));
+}
+
+function loadRun() {
+  stop();
+  run = data.find(item => item.id === scenarios.value && item.key === fleets.value);
+  time.max = run.frames.length - 1;
+  time.value = 0;
+  document.getElementById('recovery').textContent = run.recovery.toFixed(1) + '%';
+  document.getElementById('energy').textContent = run.energy.toFixed(1) + ' Wh';
+  document.getElementById('seed').textContent = 'Seed ' + run.seed +
+    ' · One representative run per layout and fleet configuration.';
+  draw();
+}
+
+function loadFleets() {
+  const previous = fleets.value || 'fleet-05';
+  fleets.replaceChildren(...data.filter(item => item.id === scenarios.value)
+    .map(item => new Option(item.label, item.key)));
+  fleets.value = previous;
+  loadRun();
+}
+scenarios.addEventListener('change', loadFleets);
+fleets.addEventListener('change', loadRun);
+time.addEventListener('input', draw);
+speed.addEventListener('change', () => { if (timer !== null) { stop(); start(); } });
+play.addEventListener('click', () => { if (timer === null) start(); else stop(); });
+loadFleets();
+</script>
+</html>

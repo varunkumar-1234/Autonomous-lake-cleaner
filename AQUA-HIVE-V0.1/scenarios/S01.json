@@ -1,0 +1,275 @@
+{
+  "id": "S01",
+  "name": "Randomly scattered debris",
+  "seed": 41001,
+  "replica_seeds": [
+    41001,
+    41002,
+    41003,
+    41004,
+    41005
+  ],
+  "replica_jitter_m": 0.55,
+  "overrides": {
+    "domain": {
+      "ambient_current_m_s": [
+        0.045,
+        0.012
+      ]
+    }
+  },
+  "initial_debris": [
+    {
+      "xy_m": [
+        9.161,
+        9.262
+      ],
+      "material": "PP"
+    },
+    {
+      "xy_m": [
+        22.932,
+        13.525
+      ],
+      "material": "LDPE"
+    },
+    {
+      "xy_m": [
+        10.515,
+        17.422
+      ],
+      "material": "HDPE"
+    },
+    {
+      "xy_m": [
+        14.672,
+        26.173
+      ],
+      "material": "PS"
+    },
+    {
+      "xy_m": [
+        16.12,
+        3.769
+      ],
+      "material": "PET"
+    },
+    {
+      "xy_m": [
+        5.067,
+        23.197
+      ],
+      "material": "PVC"
+    },
+    {
+      "xy_m": [
+        34.747,
+        13.065
+      ],
+      "material": "PP"
+    },
+    {
+      "xy_m": [
+        25.755,
+        27.781
+      ],
+      "material": "LDPE"
+    },
+    {
+      "xy_m": [
+        11.058,
+        18.11
+      ],
+      "material": "HDPE"
+    },
+    {
+      "xy_m": [
+        25.966,
+        18.156
+      ],
+      "material": "PS"
+    },
+    {
+      "xy_m": [
+        30.816,
+        5.432
+      ],
+      "material": "PET"
+    },
+    {
+      "xy_m": [
+        25.16,
+        14.339
+      ],
+      "material": "PVC"
+    },
+    {
+      "xy_m": [
+        19.401,
+        29.931
+      ],
+      "material": "PP"
+    },
+    {
+      "xy_m": [
+        37.66,
+        15.925
+      ],
+      "material": "LDPE"
+    },
+    {
+      "xy_m": [
+        12.829,
+        18.429
+      ],
+      "material": "HDPE"
+    },
+    {
+      "xy_m": [
+        27.606,
+        8.376
+      ],
+      "material": "PS"
+    },
+    {
+      "xy_m": [
+        9.732,
+        5.066
+      ],
+      "material": "PET"
+    },
+    {
+      "xy_m": [
+        28.817,
+        10.251
+      ],
+      "material": "PVC"
+    },
+    {
+      "xy_m": [
+        37.992,
+        4.461
+      ],
+      "material": "PP"
+    },
+    {
+      "xy_m": [
+        11.386,
+        28.796
+      ],
+      "material": "LDPE"
+    },
+    {
+      "xy_m": [
+        21.997,
+        23.598
+      ],
+      "material": "HDPE"
+    },
+    {
+      "xy_m": [
+        9.078,
+        22.352
+      ],
+      "material": "PS"
+    },
+    {
+      "xy_m": [
+        34.71,
+        20.359
+      ],
+      "material": "PET"
+    },
+    {
+      "xy_m": [
+        6.869,
+        3.003
+      ],
+      "material": "PVC"
+    },
+    {
+      "xy_m": [
+        9.01,
+        15.652
+      ],
+      "material": "PP"
+    },
+    {
+      "xy_m": [
+        20.206,
+        27.908
+      ],
+      "material": "LDPE"
+    },
+    {
+      "xy_m": [
+        37.007,
+        13.061
+      ],
+      "material": "HDPE"
+    },
+    {
+      "xy_m": [
+        13.8,
+        30.76
+      ],
+      "material": "PS"
+    },
+    {
+      "xy_m": [
+        18.279,
+        30.961
+      ],
+      "material": "PET"
+    },
+    {
+      "xy_m": [
+        9.053,
+        11.798
+      ],
+      "material": "PVC"
+    },
+    {
+      "xy_m": [
+        33.249,
+        27.042
+      ],
+      "material": "PP"
+    },
+    {
+      "xy_m": [
+        11.424,
+        19.814
+      ],
+      "material": "LDPE"
+    },
+    {
+      "xy_m": [
+        21.135,
+        6.165
+      ],
+      "material": "HDPE"
+    },
+    {
+      "xy_m": [
+        24.332,
+        10.6
+      ],
+      "material": "PS"
+    },
+    {
+      "xy_m": [
+        23.191,
+        21.496
+      ],
+      "material": "PET"
+    },
+    {
+      "xy_m": [
+        28.413,
+        9.258
+      ],
+      "material": "PVC"
+    }
+  ]
+}
