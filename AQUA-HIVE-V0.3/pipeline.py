@@ -52,6 +52,9 @@ class Pipeline:
         return destination
 
     def software_checks(self):
+        baseline=V01/"results"
+        if not all((baseline/name).is_file() for name in ("playback.html","trajectories.zip")):
+            self.step("v01-bootstrap-results",PYTHON+[V01/"run.py","batch","--out",baseline])
         for root in (V01,V02,HERE):
             file=root/("checks.py" if root==HERE else "verify.py")
             self.step(root.name+"-checks",PYTHON+[file])
@@ -209,7 +212,15 @@ def main():
         print(f"Output directory {run.out}",flush=True)
         if args.mode=="verify":
             run.software_checks()
-            snapshot=run.report("released-3d-qualification.json",cfd_gates(HERE/"runs"))
+            raw=V02/"artifacts"/"study-results-r2"
+            if all((raw/name/"exit-status").is_file() for name in ("medium","fine")):
+                qualification=cfd_gates(HERE/"runs")
+                print("Recomputed numerical status from released solver cases.",flush=True)
+            else:
+                archive=HERE/"runs"/"evidence"/"fresh-full-3d-qualification.json"
+                qualification=json.loads(archive.read_text(encoding="utf-8"))
+                print("Loaded archived numerical status; raw solver cases are not in this checkout.",flush=True)
+            snapshot=run.report("released-3d-qualification.json",qualification)
             print(f"Released numerical status {snapshot}",flush=True)
             return 0
         if args.mode=="depth":
