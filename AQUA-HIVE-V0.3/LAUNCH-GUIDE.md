@@ -6,6 +6,8 @@ The release contains the Windows launcher, the V0.1 and V0.2 source it needs, an
 
 Each version folder has its own double-click launcher named **Run-AQUA-HIVE-V0.1.cmd**, **Run-AQUA-HIVE-V0.2.cmd**, or **Run-AQUA-HIVE-V0.3.cmd**. V0.1 needs Windows Python 3. V0.2 and V0.3 use the configured Ubuntu 24.04 WSL2 environment. The root **Run-AQUA-HIVE.cmd** runs the complete cross-version reproduction.
 
+A GitHub source checkout regenerates V0.1 replay data before running its checks. In `verify` mode, the source checkout loads the archived 3D qualification JSON because the full raw OpenFOAM case folders are not hosted there; the downloadable full ZIP recomputes that status from its included cases. Running `all` rebuilds new CFD diagnostics in either location.
+
 Double-click **Run-AQUA-HIVE.cmd**. It uses Ubuntu 24.04 in WSL2 and the **aqua-sim** account installed on this machine. The window prints a timestamped output folder under **AQUA-HIVE-V0.3/runs**. It runs the verification suites, the depth-averaged matrix, the original V0.1 batch, the V0.2 geometry and CFD cases, and the three-dimensional startup diagnostics. The long 3D cases start when the startup, mesh, and time-step force checks pass. Numerical qualification failure leaves the completed outputs and returns code 3.
 
 The same file accepts these modes from a Command Prompt opened in the extracted folder.
