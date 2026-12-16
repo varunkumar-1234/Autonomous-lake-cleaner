@@ -69,6 +69,66 @@ class UpliftTests(unittest.TestCase):
         self.assertEqual(self.step(.8, request=UpliftRequest(operator_reset=True)).phase, UpliftPhase.IDLE)
         self.assertFalse(self.step(.9).pump_enabled)
 
+    def test_reordered_open_feedback_latches_fault_before_lower_start(self):
+        self.step(.10, request=self.armed)
+        self.assertFalse(self.step(.20).pump_enabled)
+        delayed = replace(self.lower, timestamp_s=.15)
+        out = self.c.step(.30, delayed, self.start)
+        self.assertEqual(out.reason, "out_of_order_telemetry")
+        self.assertTrue(out.fault)
+        self.assertFalse(out.pump_enabled or out.lower_valve_open or out.upper_valve_open)
+
+    def test_lower_feedback_must_be_measured_strictly_after_open_command(self):
+        self.step(.10, request=self.armed)
+        self.c.step(.20, replace(self.off, timestamp_s=.10), self.start)
+        for tick, stamp in ((.25, .15), (.30, .20)):
+            out = self.c.step(tick, replace(self.lower, timestamp_s=stamp), self.start)
+            self.assertEqual(out.phase, UpliftPhase.LOWER_PREOPEN)
+            self.assertFalse(out.pump_enabled)
+        out = self.c.step(.40, replace(self.lower, timestamp_s=.39), self.start)
+        self.assertEqual(out.phase, UpliftPhase.LOWER)
+        self.assertTrue(out.pump_enabled)
+
+    def test_upper_does_not_accept_feedback_from_before_switch(self):
+        self.begin()
+        for i in range(3, 22):
+            self.step(i / 10, self.lower)
+        out = self.c.step(2.3, replace(self.lower, timestamp_s=2.29), self.start)
+        self.assertEqual(out.phase, UpliftPhase.UPPER_PREOPEN)
+        out = self.c.step(2.4, replace(self.upper, timestamp_s=2.295), self.start)
+        self.assertEqual(out.phase, UpliftPhase.UPPER_PREOPEN)
+        self.assertFalse(out.pump_enabled)
+        self.assertTrue(self.c.step(2.5, replace(self.upper, timestamp_s=2.49), self.start).pump_enabled)
+
+    def test_reused_pre_pump_flow_cannot_prove_delivery(self):
+        self.begin()
+        out = self.c.step(.25, replace(self.lower, timestamp_s=.20), self.start)
+        self.assertTrue(out.pump_enabled)  # Still in the startup grace window.
+        no_flow = replace(self.lower, flow_m3_s=0)
+        for t in (.30, .45, .55):
+            self.assertTrue(self.step(t, no_flow).pump_enabled)
+        self.assertEqual(self.step(.61, no_flow).reason, "required_pressure_or_flow_not_proven")
+
+    def test_changed_feedback_with_same_timestamp_faults(self):
+        self.step(.10, request=self.armed)
+        self.step(.20)
+        out = self.c.step(.30, replace(self.lower, timestamp_s=.20), self.start)
+        self.assertEqual(out.reason, "conflicting_telemetry_timestamp")
+        self.assertFalse(out.pump_enabled)
+
+    def test_dwell_requires_closure_feedback_newer_than_the_close_command(self):
+        self.c = UpliftController(UpliftConfig(hardware_commissioned=True, valve_timeout_s=.15))
+        self.begin()
+        for i in range(3, 22):
+            self.step(i / 10, self.lower)
+        self.assertEqual(self.step(2.3, self.lower).phase, UpliftPhase.UPPER_PREOPEN)
+        no_upper = replace(self.start, allow_upper=False)
+        closed = replace(self.off, timestamp_s=2.39)
+        self.assertEqual(self.c.step(2.4, closed, no_upper).phase, UpliftPhase.DWELL)
+        out = self.c.step(2.56, closed, no_upper)
+        self.assertEqual(out.reason, "valve_closure_not_confirmed_after_command")
+        self.assertFalse(out.pump_enabled)
+
     def test_pressure_preflight(self):
         self.step(0, request=self.armed)
         out = self.step(.1, replace(self.off, lower_depth_m=4))

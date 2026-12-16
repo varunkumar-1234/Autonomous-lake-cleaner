@@ -62,6 +62,8 @@ class UpliftConfig:
 
 @dataclass(frozen=True)
 class UpliftTelemetry:
+    """Coherent physical sample; timestamp is acquisition, never receipt time."""
+
     timestamp_s: float
     lower_depth_m: float
     upper_depth_m: float
@@ -108,6 +110,7 @@ class UpliftController:
         self.phase = UpliftPhase.IDLE
         self._since = 0.0
         self._last_tick = None
+        self._last_telemetry: UpliftTelemetry | None = None
         self._start_low_seen = False
         self._allow_upper = False
         self._flow_proven = False
@@ -184,6 +187,14 @@ class UpliftController:
         if request.estop:
             return self._fault(now_s, "emergency_stop")
         health = self._health(now_s, d)
+        if not health and self._last_telemetry is not None:
+            previous = self._last_telemetry
+            if d.timestamp_s < previous.timestamp_s:
+                health = "out_of_order_telemetry"
+            elif d.timestamp_s == previous.timestamp_s and d != previous:
+                health = "conflicting_telemetry_timestamp"
+        if not health:
+            self._last_telemetry = d
         if self.phase == UpliftPhase.FAULT:
             if (request.operator_reset and not request.armed and not request.start and not health
                     and not d.lower_valve_open and not d.upper_valve_open):
@@ -217,8 +228,11 @@ class UpliftController:
             self._set(UpliftPhase.LOWER_PREOPEN, now_s)
             return self._output(now_s, "command_lower_valve_before_pump")
         if self.phase == UpliftPhase.DWELL:
-            if now_s - self._since >= c.valve_timeout_s and (d.lower_valve_open or d.upper_valve_open):
-                return self._fault(now_s, "valve_failed_to_close")
+            if now_s - self._since >= c.valve_timeout_s:
+                if d.lower_valve_open or d.upper_valve_open:
+                    return self._fault(now_s, "valve_failed_to_close")
+                if d.timestamp_s <= self._since:
+                    return self._fault(now_s, "valve_closure_not_confirmed_after_command")
             if now_s - self._since >= c.dwell_s:
                 self._set(UpliftPhase.COMPLETE, now_s)
             return self._output(now_s, "surface_present" if d.surface_present else "surface_not_confirmed")
@@ -236,13 +250,16 @@ class UpliftController:
         if self.phase in (UpliftPhase.LOWER_PREOPEN, UpliftPhase.UPPER_PREOPEN):
             if elapsed >= c.valve_timeout_s:
                 return self._fault(now_s, "valve_feedback_timeout")
-            if selected_open and not other_open:
+            # A recent sample can still predate this valve request.
+            if d.timestamp_s > self._since and selected_open and not other_open:
                 self._set(UpliftPhase.LOWER if lower else UpliftPhase.UPPER, now_s)
                 return self._output(now_s, "selected_valve_proven_open")
             return self._output(now_s, "waiting_for_valve_feedback")
         if not selected_open or other_open:
             return self._fault(now_s, "valve_position_lost")
-        in_band = d.pressure_pa_gauge >= required and d.flow_m3_s >= c.min_flow_m3_s
+        # Residual pressure/flow seen before pump enable cannot prove startup.
+        in_band = (d.timestamp_s > self._since and d.pressure_pa_gauge >= required
+                   and d.flow_m3_s >= c.min_flow_m3_s)
         if in_band:
             self._flow_proven = True
         elif self._flow_proven or elapsed >= c.flow_startup_s:
