@@ -8,6 +8,10 @@ Digital simulation of plastic debris uplift, detection, and recovery by uncrewed
 | V0.2 | [Guide](AQUA-HIVE-V0.2/README.md) · [results](AQUA-HIVE-V0.2/RESULTS.md) | Vessel geometry, controller and short OpenFOAM tests |
 | V0.3 | [Launch guide](AQUA-HIVE-V0.3/LAUNCH-GUIDE.md) · [results](AQUA-HIVE-V0.3/RESULTS.md) | 180-second depth-averaged comparisons and separate short 3D diagnostics |
 
+## Deployment software (independent of the simulations)
+
+Start with [AQUA-HIVE Deployment](AQUA-HIVE-DEPLOYMENT/README.md) for perception, fleet herding, per-boat control, staged air uplift, and physical collection. [Physical assumptions and required inputs](AQUA-HIVE-DEPLOYMENT/PHYSICAL-ASSUMPTIONS.md) documents SI units, example limits, and what must be measured before bench or field deployment. The included tests and replay do not energize hardware or qualify the 3D solver.
+
 ## Reproduce and review
 
 - Review code, reports and comparison CSVs in this Git tree. A source checkout is not the full replay or verification bundle.

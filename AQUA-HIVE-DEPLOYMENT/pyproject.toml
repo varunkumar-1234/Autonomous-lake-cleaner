@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aquahive-deployment"
+version = "0.1.0"
+description = "Hardware-independent perception and control for aquatic plastic recovery"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+rgb = ["numpy", "onnxruntime"]
+
+[project.scripts]
+aquahive-replay = "aquahive.runtime:main"
+
+[tool.setuptools.packages.find]
+include = ["aquahive*"]
