@@ -1,0 +1,158 @@
+AQUA-HIVE | PROCESSORS, SENSOR COMBINATIONS AND DETECTION LOGIC
+Revision 0.1 | Design specification only. No implementation.
+
+1. Concrete processor and interface decision
+A. Baseline measurement host: Raspberry Pi 5 + matched Pi Camera Module 3 (IMX708),
+   or Pi Global Shutter IMX296 with correct 22-to-15-pin cable as applicable, using
+   vendor camera stack [S1,S2]. 4 GB host is comfortable for a lab logger, cropping,
+   exploratory inference and synchronized multi-sensor capture if benchmarked. Log
+   to SSD if sustained write rate requires it; support a read-only/fault-tolerant
+   runtime later. Test thermals in the sealed assembly; avoid storing all raw streams
+   continuously on an SD card. If running USB3 Vision or GigE Vision, verify the
+   exact camera SDK and Linux AArch64 release, not just a compatible plug. Jetson
+   Orin Nano Super vendor headline $249/7–25 W configurable [S14] is a host option
+   only if measured throughput demands it; heat/power for board, storage, sensors
+   and lamps is higher. Back up original frames and model/calibration hashes.
+
+B. Embedded target candidate: STM32N6570-DK + supplied vendor-supported camera
+   module; current ST camera pairing MB1854B/IMX335 per official ISP support list,
+   verify board revision and bundle contents [S11]. Two-lane CSI-2 and ISP, Cortex-M55,
+   4.2 MB internal RAM, advertised up to 600 GOPS for supported neural operations.
+   Start with a vendor reference camera demo, then a proposed 320×320 or 640-wide
+   ROI and carefully profiled INT8 model. RAM layout, external memory and access
+   latency, model ops falling back, data conversion and ISP/capture limits matter.
+   No claim that IMX708/IMX296 works on this DK, or that all ONNX models will map.
+   Listed India kit price about ₹20.6–21.1k [P3]. Boards are dry only. STM32H743/
+   NUCLEO-H743ZI2 with timers/ADC/Ethernet and parallel DCMI is a good independent
+   low-rate supervisor or trigger, not a native MIPI replacement; get local
+   quote for exact carrier and isolated RS485. Wet probes go through isolation;
+   electrically validate logic levels, currents, watchdog and stuck bus behavior.
+
+C. ESP32 options: ESP32-S3-EYE + included OV2640 parallel DVP, onboard PSRAM,
+   $45 manufacturer sample reference [S12]. Good for Wi-Fi service/metadata,
+   probes and a low-rate QVGA/VGA or compressed ROI experiment; not direct CSI-2
+   and not the full raw detector or a safety-interlock link. PSRAM, Wi-Fi contention
+   and compression must be measured. For CSI comparison, select current ESP32-P4X
+   Function EV Board, vendor sample $56 [S12]; supplied supported 2 MP MIPI camera,
+   ISP/32 MB PSRAM/Ethernet PHY and companion ESP32-C6 radio. Confirm exact bundled
+   sensor marking/BSP; the older Function EV Board revision is listed EOL. P4X
+   is useful price/power alternative for camera/ISP and low-rate models, but the
+   offered display capture mode is not inference capacity. No reuse of sensors
+   solely based on CSI-2: check connector, lane mapping, refclock, polarity,
+   supply rails, driver and ISP tuning. Both ESP32 families need a dry enclosure.
+   For Atlas kit use short dry isolated UART/I2C; for SEN0710 use protected isolated
+   RS485/Modbus transceiver and 12 V regulated supply, log response lag. EXO needs
+   its own sonde/logger and export or verified link, not MCU-to-bare-probe wiring.
+   A common clock and message layout beats forcing all sensors into one chip.
+   Log via wired links first; wireless is optional and not sole actuation authority.
+
+D. FPGA experiment if instrumentation needs determinism: Digilent Zybo Z7-20
+   (Zynq ARM+FPGA) + mating Pcam 5C OV5640 CSI-2 module [S13]; Pcam $55, Zybo
+   family local currency display ~₹31–41k before landed charges, confirm exact
+   -20 variant. Useful tasks: independent hardware timestamps/counters, paired LED
+   and exposure triggers, dark correction, fixed-point per-band/DoLP/ROI or
+   streaming filters, low-latency synchronized acquisition, source health pulse.
+   Alternative if already available: AMD Kria KV260 ($249 vendor MSRP excluding kit accessories) + tested AR1335/Camera Module v2 on the documented port [S19]. Real USB3/GigE host interfaces, 4 GB DDR4 and active cooling; supported reference designs are not proof of simultaneous CSI streams. Learn with supplied Pcam/reference demo; prove byte-exact capture, dropped samples and fixed
+   point error versus logged gold. USB3 Vision polarization camera and GigE SWIR
+   are not Pcam peripherals; terminate on vendor-compatible host with an I/O trigger
+   if supported. A custom FPGA receiver requires supported PHY/core/host stack,
+   timing and verification, and worsens tooling/NRE and seal thermal burden.
+   Adopt only if measured skew/determinism/power/throughput fails on the best matched
+   MCU/host; otherwise keep STM32 timing/health and the simpler host. FPGA cannot
+   create a missing optical signature or make anonymous echoes identify plastic.
+
+Payload checks (active pixels only, no blanking, network/CSI overhead, padding,
+memory-copy cost or compression): 1080p30 packed RAW10=77.76 MB/s; RGB888
+=186.624 MB/s; two RGB frames=12.442 MB (larger than N6's internal RAM).
+Two RGB888 320×320 frames=614.4 kB before model/activations. Three packed
+1920-wide RAW12 line buffers=8.64 kB before FPGA word padding, fit a basic
+streaming local filter, not arbitrary whole-frame processing. 640×480 RGB888 @10 Hz
+=9.216 MB/s or 33.18 GB/hr. 1280×1024 SWIR 8-bit @80 Hz=104.86 MB/s; 16-bit
+=209.72 MB/s > 1 GigE theoretical 125 MB/s. Select ROI/frame rate/packing, test
+sustained wire throughput, don't assume the max camera rate in every mode.
+A 5 MP USB3 polarization sensor at 73 fps ×8 packed bits is about 366 MB/s;
+a USB2 MCU cannot log that stream. Build a thermal and rail-current budget
+from actual connected hardware; distinguish rated supply from measured load.
+
+2. Candidate combinations and expected trade-offs (not measured)
+ID   CONFIGURATION             ROLE                             WHY NOT ALWAYS
+A    RGB + chart + context     Wide floating candidate search   Glint, film, occlusion, tiny objects; not chemistry
+B    A + removable polarizer   Same surface in glare            Photon loss; may remove target signal as well
+C    A + wet RGB + offset LED  Near submerged localization      Attenuation, backscatter, window/pose, fog
+D    A + imaging sonar        Search when optical path fails    Unknown contact, bubbles, angular/sweep limits
+E    A + C + D                 Wider shadow coverage            Higher SWaP, correlation/false cues, alignment burden
+F    A + dry spectral tray     Material-confirm later at catch  No in-water spectral range, requires capture; cannot scale to all boats
+G    F + ATR-FTIR/Raman lab    Independent material reference   Destructive handling/spot bias or throughput; no live steering
+H    Filter grab + lab         Microplastics regime separately  Offline sampled volume, blanks/recovery; different mission
+I    FPGA front end on C/F     Synchronized pulses/determinism  Does not improve coverage if scene has no usable information
+SWaP = size, weight and power. Start A/B, borrow a submerged head for C, evaluate
+D only if needed. Prefer F over deploying a costly spectral imager on each boat.
+
+3. Processing flow for a later phase (no code in this branch)
+1) Health: validate stream identity, fps, time domain, CRC/counter, frame age,
+   exposure/saturation/blur, chart contrast/visibility, window condition, heading
+   and extrinsics. Keep slow water-quality probes as tagged context, not a per-frame
+   substitute for visibility. Use bounded freshness, quality and uncertainty
+   checks; enter degraded mode promptly, require repeated valid observations
+   to recover. Independently reject invalid navigation poses from optical maps
+   even if a separate vessel safety control already vetoed that vessel.
+2) Surface: search regions on or just above water using RGB edges/shape/texture
+   and short time persistence as candidate evidence. Compare polarization
+   or two viewpoints, glint masks and partial-exposure rejection without erasing
+   clear film. Use image timestamp and measured body heading/attitude (not GPS
+   course) to project waterline targets, include pose/pixel/port/height uncertainty,
+   and associate by position/velocity with occlusion handling; do not assume stable
+   identity through dense mats or crossing. A candidate may be mapped with
+   uncertainty, not automatically a collection command.
+3) Subsurface: no surface-plane projection for submerged targets. When local
+   measured contrast/per-band usable SNR over water path passes a validated envelope,
+   use near-field contours through calibrated port with scale/reference, calibrated
+   stereo/independent range or only output bearing. In extreme murk try sonar
+   if that beam sector is valid: remove measured background and unstable artifacts,
+   use adjacent rays with individual timestamps/attitude, validate persistent
+   moving contact and propagate range/azimuth/elevation ambiguity. Mark UNKNOWN
+   if no corroborating optical/material evidence. Do not attach the nearest echo
+   to a surface track by default; require spatial/time/elevation uncertainty overlap.
+4) Material: dewater a captured item in a controlled sampling/lighting station,
+   match dark/white-referenced spectrum against a validated library for measured
+   wavelengths, flag mixtures and unseen/low-SNR spectra. Only independently
+   qualified reference measurements (known coupons or lab) give confirmed material
+   for the report. Keep sample token through retention; sonar, NTU, or salinity
+   never promote UNKNOWN to plastic. Record confidence, calibration and abstain
+   reason as distinct fields rather than one generic “confidence”.
+5) Output labels: OBJECT_CANDIDATE (RGB evidence); UNKNOWN_CONTACT (e.g. sonar);
+   PLASTIC_CANDIDATE (only validated optical class inside its envelope);
+   CONFIRMED_SAMPLE (material reference tied to retrieved item);
+   NO_OBSERVATION/OUTSIDE_ENVELOPE (invalid or insufficient coverage).
+   “No candidate seen inside valid coverage” is not “no plastic exists.” No autonomous
+   herding in this branch, and swarming requires a separately validated map/error gate.
+
+4. Environmental logic and limitations
+- Clear, no plastic: test blanks/false alarms. Clear plus one exposed large piece:
+  wide RGB should have a chance if sizing, contrast and glare permit; isolated plastic
+  has no minimum water concentration. Even clear water may hide a transparent film,
+  a dark low-contrast piece, tiny items below pixel limits, or a buried target.
+- Mild murk/discoloration: retain RGB for exposed litter; switch wet optics to near
+  range and only while same-path reference/target contrast is acceptable. Evaluate
+  measured blue/green loss and foam separately; sonar if near-range map has holes.
+- Strongly turbid/opaque/aerated: exposed RGB still possible if surface visible;
+  no optical claim beneath occlusion. Sonar is only possible where validated
+  independent acoustic coverage exists; when bubbles/fouling mask both, abstain,
+  shift viewpoint outside wake or sample at collector. Do not output a false absence.
+- Dissolved salt/nonionic color, suspended mineral/organic solids, surface debris or
+  biomass and actual plastic are separate axes. Vary one and hold others fixed,
+  then test interactions. If "wash concentration" means wash water, use simulated
+  matrices only and qualify foam/color/turbidity/size independently; if it means
+  maximum concentration, no number yet. Publish the measured envelope by range,
+  depth, visibility, target class and matrix, not a universal mg/L or turbidity cutoff.
+
+5. Decision conditions
+Test without motors/actuators. Compare same frames/timestamps across platform
+implementations only after the raw baseline and hardware bench. Set provisional
+p95 latency ≤150 ms and dropped/invalid-frame fraction ≤1% for a claimed 10 Hz
+RGB mode, but report by condition and include abstain reasons. Temporal alignment
+goal ≤20 ms for initial multi-camera/flash experiment; verify with recorded trigger
+or calibrated event, not USB receive time. Size/position/calibration change
+requires re-evaluation. Evaluate injected stale health/clock/device disconnect,
+storage full, restarts, noisy rails, condensation and >1 h sealed soak. Beyond
+validation, an MCU or FPGA is still not substitute for independent safety interlocks.

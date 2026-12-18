@@ -1,0 +1,106 @@
+AQUA-HIVE | EVIDENCE AND PRICE SOURCES
+18 December 2026. Manufacturer specs/claims are not verified performance on plastic.
+No app account, retailer or lab was contacted. Price observations are uncommitted.
+
+S1 Raspberry Pi Camera Module 3 and camera-stack supported modes.
+https://www.raspberrypi.com/products/camera-module-3/
+https://www.raspberrypi.com/documentation/accessories/camera.html
+S2 Raspberry Pi Global Shutter Camera and supplied interface details.
+https://www.raspberrypi.com/products/global-shutter-camera/
+https://www.raspberrypi.com/documentation/accessories/global-shutter-camera.html
+S3 Teledyne FLIR polarization camera data.
+https://softwareservices.flir.com/BFS-U3-51S5P/latest/Model/spec.html
+S4 Blue Robotics Ping360 product/technical/quick-start information.
+https://bluerobotics.com/store/sonars/imaging-sonars/ping360-sonar-r1-rp/
+https://bluerobotics.com/learn/ping360-installation-guide-for-the-bluerov2/
+S5 YSI EXO2 and EXO turbidity probe.
+https://www.ysi.com/exo2
+https://www.ysi.com/product/id-599101-01/exo-turbidity-smart-sensor
+S6 DFRobot industrial SEN0710 and qualitative SEN0189.
+https://www.dfrobot.com/product-3104.html
+https://www.dfrobot.com/product-1394.html
+S7 Atlas Scientific EC K0.1 kit and working range.
+https://atlas-scientific.com/kits/conductivity-k-0-1-kit/
+S8 SparkFun AS7265x, published bands.
+https://www.sparkfun.com/sparkfun-triad-spectroscopy-sensor-as7265x-qwiic.html
+S9 Basler ace 2 IMX990; Allied Vision reference InGaAs camera.
+https://www.baslerweb.com/en/shop/a2a1280-80gmswir/
+https://www.alliedvision.com/en/products/area-scan-cameras/goldeye-swir/goldeye-g/view/1064
+S10 IEC ingress scope and Blue Robotics exact seal/feedthrough/vacuum check.
+https://www.iec.ch/taxonomy/term/915
+https://bluerobotics.com/store/cables-connectors/penetrators/wlp-vp/
+https://bluerobotics.com/learn/wetlink-penetrator-installation-guide/
+https://bluerobotics.com/learn/using-the-vacuum-test-plug/
+S11 ST N6, reference camera module/ISP and H7 MCU data.
+https://www.st.com/en/evaluation-tools/stm32n6570-dk.html
+https://www.st.com/en/microcontrollers-microprocessors/stm32n6x7.html
+https://wiki.st.com/stm32mcu/wiki/ISP:Getting_started_with_X-CUBE-ISP
+https://www.st.com/resource/en/datasheet/stm32h743bi.pdf
+S12 Espressif current P4X hardware, EOL list, S3/DVP sensor support, sample pricing.
+https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32p4/esp32-p4x-function-ev-board/user_guide.html
+https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32p4/eol/eol-boards.html
+https://components.espressif.com/components/espressif/esp_cam_sensor
+https://www.espressif.com/products/devkits
+S13 Digilent matched FPGA camera/board.
+https://digilent.com/shop/zybo-z7-zynq-7000-arm-fpga-soc-development-board/
+https://digilent.com/shop/pcam-5c-5-mp-fixed-focus-color-camera-module/
+https://digilent.com/shop/products/fpga-boards/?setCurrencyId=7
+S14 NVIDIA Jetson Orin Super product/connectors.
+https://www.nvidia.com/en-in/autonomous-machines/embedded-systems/jetson-orin/nano-super-developer-kit/
+https://docs.nvidia.com/jetson/orin-nano-devkit/user-guide/latest/hardware_layout.html
+S15 Blue Robotics wet optics/dry module and housing.
+https://bluerobotics.com/store/sensors-cameras/cameras/cam-usb-low-light-r1/
+https://bluerobotics.com/store/thrusters/lights/lumen-r2-rp/
+https://bluerobotics.com/store/watertight-enclosures/wte-vp/
+https://bluerobotics.com/store/sensors-cameras/cameras/deepwater-exploration-explorehd-usb-camera/
+S16 Multibeam alternatives and vendor terms.
+https://bluerobotics.com/store/sonars/imaging-sonars/sonoptix-echo/
+https://www.blueprintsubsea.com/oculus/oculus-m-series
+S17 YSI fDOM specification and USGS methods/limits.
+https://ysi.com/product/id-599104-01/EXO-fDOM-Smart-Sensor
+https://pubs.usgs.gov/publication/tm1D11/full
+S18 Point spectrometers: exact band, quote and availability must be confirmed.
+https://www.hamamatsu.com/jp/en/product/photometry-systems/spectrometer/mini-spectrometer.html
+https://spectralengines.com/wp-content/uploads/2023/12/SE_NIRONE_Sensor_S_2023_EN_web.pdf#page=2
+S19 AMD Kria KV260 official product/tested peripherals/revision caveats.
+https://www.amd.com/en/products/system-on-modules/kria/k26/kv260-vision-starter-kit.html
+https://docs.amd.com/r/en-US/ug1089-kv260-starter-kit/Supported-Peripherals
+https://docs.amd.com/r/en-US/ug1089-kv260-starter-kit/Vitis-Platforms
+
+R1 Moshtaghi et al., controlled macroplastic VNIR/SWIR, varying sediment and submersion.
+https://pmc.ncbi.nlm.nih.gov/articles/PMC7940656/
+R2 Garaba and Harmel, controlled 0 / 75 / 321.3 mg/L plus radiative transfer; not field gates.
+https://doi.org/10.1364/OE.451415
+Complementary direct wet polarimetry experiment (rain/surface conditions not transferable):
+https://pmc.ncbi.nlm.nih.gov/articles/PMC13074532/
+R3 Experimental surface waves/polarization and geometry:
+https://pmc.ncbi.nlm.nih.gov/articles/PMC11522325/
+R4 Flores et al., ARIS/manual selected pilot; Broere et al., weak/overlapping acoustic plastic returns.
+https://doi.org/10.3389/fenvs.2022.875917
+https://doi.org/10.3389/feart.2023.1231595
+R5 US EPA turbidity and solids methods (method-specific; use appropriate lab SOP).
+https://www.epa.gov/sites/default/files/2015-08/documents/method_180-1_1993.pdf
+https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=30000Q10.TXT
+R6 USGS sediment concentration modeling with local calibration.
+https://pubs.usgs.gov/tm/tm3c4/
+R7 USGS specific conductance at 25 °C.
+https://pubs.usgs.gov/publication/tm9A6.3
+R8 California water board microplastic methods (treated drinking-water samples, not field claims), label library, and experimental fluorescence screen.
+https://www.waterboards.ca.gov/drinking_water/certlic/drinkingwater/microplastics.html
+https://www.nature.com/articles/s41597-022-01883-5
+https://www.nature.com/articles/srep44501
+R9 Refraction/port and underwater image formation (direct plus backscatter differ).
+https://www.cv-foundation.org/openaccess/content_cvpr_2013/html/Yau_Underwater_Camera_Calibration_2013_CVPR_paper.html
+https://openaccess.thecvf.com/content_cvpr_2018/html/Akkaynak_A_Revised_Underwater_CVPR_2018_paper.html
+R10 NIST confidence intervals for proportions.
+https://itl.nist.gov/div898/handbook/prc/section2/prc241.htm
+
+P1 India retail indications, Pi, IMX296, 6 mm CS lens.
+https://robocraze.com/products/raspberry-pi-5-4gb
+https://robocraze.com/products/raspberry-pi-global-shutter-camera
+https://in.element14.com/raspberry-pi/rpi-6mm-lens/rpi-6mm-wide-angle-lens/dp/3381607
+https://robocraze.com/products/raspberry-pi-6mm-high-quality-camera-wide-angle-lens
+P2 Edmund Optics India, Teledyne USB3 polarized camera with no pressure enclosure.
+https://www.edmundoptics.in/p/bfs-u3-51s5p-c-usb3-blackflyreg-s-polarization-camera/41357/
+P3 Mouser India sample price for STM32N6570-DK, not a delivered quote.
+https://www.mouser.in/en/ProductDetail/STMicroelectronics/STM32N6570-DK?qs=%252BXxaIXUDbq0LuvUu20SpPg%3D%3D

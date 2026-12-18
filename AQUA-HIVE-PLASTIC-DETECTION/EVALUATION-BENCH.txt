@@ -1,0 +1,155 @@
+AQUA-HIVE | WATER-TANK EVALUATION BENCH
+Revision 0.1 | protocol only. Results-Report contains executed analytical checks,
+not measured tank or hardware results. Do not run in public water.
+
+A0. Setup and reference
+Use a contained, supervised tank/flume and a separate dry 2–8 m surface optics lane
+when the small tank cannot support true range. 100 L is a recipe normalization,
+not a required tank geometry. Start with no installed motors, pumps, lasers or
+jets; use independent lab fixtures, independent isolation, and passive coupon
+supports. For study-only flow and bubbles in later approved controlled bench,
+keep lighting/exposure fixed and test one stressor at a time. Never dose field
+water, solvents, actual sewage, free microplastic fragments or unknown effluent.
+Check containment/recovery of every coupon and disposal of the synthetic water;
+no unqualified personnel in contact with contaminated water or energized wet gear.
+
+Set a calibrated ruler/waterline, angle fixture and encoder or independent
+surveyed position, with reference timestamps/events. Do not rely on a second
+equally obscured camera for truth in opaque water. Use fixture-only/no-target
+controls so tether or carriage cannot be mistaken for debris. Record overhead
+clutter camera and side/depth truth when available. For sonar, log an empty
+tank/contact baseline, mounting geometry, wall/bottom/surface returns and target
+blind zone; the wide vertical beam can strike the surface quickly. Use a larger
+tank/flume where boundaries defeat acoustic comparisons. A fixed-hull test comes
+before scanning on a moving hull.
+
+At each session start/end: verify scale, calibrated port intrinsics and
+extrinsics, known exposure/gain, spectrum white/dark if relevant, clock offset
+and drift, fixture blank, one known positive and no sample loss. Inspect and
+clean window then run a controlled dirty-window and condensation check later.
+For housing run maker dry vacuum method where specified, then unpowered tank
+immersion at documented depth/dwell, and re-check seals, window, cable strain,
+humidity, and ingress indicators. Separate splash/jet/washdown from immersion
+trials. A protected limited-power sealed soak at expected ambient, with automatic
+logging and independent stop, follows only after dry and ingress checks. Compare
+inside temperature and calibrated contrast at start/end and after reproducible
+service cycles; do not certify IP or MTBF from these tests.
+
+B. Environmental axes (measure independently)
+- Dissolved ionic load: additional food-grade NaCl 0/250/1000 mg/L; 0/25/100 g per
+  100 L. Measure actual EC25 and temperature before and after and record baseline.
+  These are example added mass concentrations, not TDS output from conductivity,
+  not practical detection cutoffs. Ionic changes can affect density, buoyancy,
+  aggregation and sound speed. Where precise sound range matters, record
+  temperature/salinity and use an independently measured/calibrated sound-speed
+  model. Recheck actual submersion after salting.
+- Dissolved color/nonionic load: separate color-matched food-dye or approved
+  nonhazardous humic surrogate arm; record exact dose, control pH/temperature if
+  relevant, measure filtered visible absorbance by band and EC separately.
+  Compare a colored solution and mineral suspension at matched direct loss;
+  absorption and scattering need not impair vision the same way. Optional
+  fDOM report QSU/optical conditions, not DOC or universal solvent concentration [S17].
+  This cannot be used as a general solvent monitor or chemical certification.
+- Suspended mineral solids: nominal added 0/75/320 mg/L (=0/7.5/32 g per 100 L)
+  from known safe wet stock, no inhalable dust/cloud; document type/size and
+  actual dry mass TSS by paired representative grabs or a verified lab method.
+  Check settling by time/depth and sample near viewing path. Repeat selected
+  matched-turbidity cells with nonhazardous organic/tannin/sediment surrogates,
+  not clear/turbid chemistry conflated. Conversions between TSS, FNU/NTU and
+  attenuation require local samples and uncertainty. Labels are instrument-
+  and method-specific. Use approved sealed reference standards; no site dosing.
+- Floating density: plastic items/m² and nonplastic items/m² separately, plus
+  actual fractional projected coverage in a fixed surveyed ROI (0 and 25%
+  litter clutter in initial screen; refine 5% and intermediate levels around
+  any degradation); simulate using recoverable leaves, coupons and mats. Record
+  foam fraction separately. Report overlapping/occluded items, exposed portion,
+  orientation, depth, size distribution and moving vs stuck. Surface oil-like
+  glare or foam may need approved substitute; do not add petroleum/solvent.
+- Visibility: direct optical attenuation in m⁻¹ by wavelength/path; surface
+  glare, sunlight/night, highlights, chop, distance, dirty/fogged port and pose;
+  depth bands exposed, 5/20 mm under clear-layer film, then 0.10/0.25/0.50 m
+  subsurface, independent of horizontal viewing range. Hold temperature constant
+  where feasible. The light-target and target-sensor path can differ from
+  vertical submersion, especially for a slanted above-water view.
+- Target kit: known PE film/HDPE/PP/PET/PS plus safe representative thick/black/
+  clear/weathered or biofilm-simulating coupons, with clean/wet states and known
+  width. Repeat sizes 3/5/10/20 cm, horizontal/edge-on and partial submersion
+  with matched lookalike cardboard/can/glass surrogate/wood/leaf/foam/reflection.
+  Black and clear film not pooled away. Use balanced lots and documented markings
+  invisible to candidate cameras. No actual capture inferred from disappearance.
+
+Measure attenuation: calculate T=(sample-dark)/(clear-reference-dark) on the same
+geometry; -ln(T)/path is excess loss relative to the clean reference, not total c.
+Use a calibrated total transmittance reference or add a measured baseline if
+comparing to total c in the analytical report. With two calibrated equal-geometry
+paths use c≈-ln[(I2-dark)/(I1-dark)]/(L2-L1) after instrument corrections.
+Censor values at the noise floor/clipping rather than inventing c. Record band,
+uncertainty/path/geometry, time and lamp current. At independent 2% precision
+each and 0.20 m path separation, random propagated sigma_c~0.141 m⁻¹ before
+systematics: choose longer clear-water and shorter murky paths. Never substitute
+a universal NTU-to-mg/L or mg/L-to-c formula. Record sample age; do not align a
+slow turbidity probe to one image as exact local condition.
+
+C. Trial design and schedule
+Stage 1: the checked-out SCREENING-PLAN.csv is a fixed randomized example using 3
+independent repetitions of each of 3 salt × 3 TSS cells (27 fresh blocks).
+Each block crosses 3 zones (surface, .10, .25 m), 2 nonplastic background
+cover levels (0%,25%), and one positive passage and one negative/decoy-only per
+depth/cover: 12 clips per block ×27 =324. Mix block is the unit for water
+effects. Randomize block order within each session and randomized clip order
+within block; hold baseline optics/light constant. Mark impossible clips with
+why; do not silently exclude, and record actually achieved TSS/EC/clutter/time
+and changes. Cloth/food dyes, clear water blank, fixture blank, wet films,
+low-light, stand-offs, target types and foam/wake stress are extra paired
+diagnostic passes or controlled follow-ups, not already in the schedule.
+Have a keeper label item assignments and actual conditions separately from
+blinded reviewers. Use either synchronized independent cameras or paired
+repeat order with fixed exposure; a sequential filter switch in changing water
+is not a paired image. Chronological train/selection/validation split by
+physical item, day, matrix and ideally site; no adjacent-frame leakage.
+
+Config ablations: RGB; RGB+CPL; submerged camera ambient/offset LED; sonar;
+RGB+sonar; optional spectral tray and independent reference. Run all feasible
+arms on the same ground-truthed passages. Keep optics (actual FOV/pixel scale)
+fixed for processor comparisons; if not, declare camera/ISP/processor as
+joint configurations. Equalize risk threshold on a development set only;
+compare held-out paired passage gains at equal false-action budget, unknown
+rate and actual sensing effort. Include logs of total latency, lock-up/reset,
+storage full, low voltage and >1 h safe sealed heat soak. Register clock sync
+error: 50 ms at .4 m/s causes 2 cm translation, and 10°/s yaw at 4 m ~3.5 cm
+additional lateral shift. Do not align by host receiver time alone.
+
+Stage 2: choose claimed bands only after pilot, then validate on independent held-
+out days/objects, different matrix/boat/site where safe. Use at least a planning
+set of 60 independent positive passages and ≥3 hours of independent negative
+traffic per claimed gate, allocated across multiple sessions. If independence fails,
+use cluster-aware uncertainty (by day/block/item) and larger samples. Build curves
+versus measured c and concentration axes, with counts/confidence bands per condition.
+Include clear blank and exactly one known surface item (no “minimum plastic
+concentration” presupposition); field work requires separate formal sign-off.
+
+D. Measurements, reporting and gates
+For each clip log run sheet with event timestamp, true ID and decoy IDs, materials,
+sensor and calibration revision, heading validity, range/depth, actual measured
+TSS/EC25/FNU-or-NTU method and two-band c, float cover/light/foam/flow/temperature,
+window health, candidate type, misses/unknowns, coordinate truth and prediction,
+frame latency and any false collection-intent event. BLANK-MEASUREMENT-LOG.csv is
+a schema only; keep raw video/sonar and concentration tables keyed by run.
+End-to-end object and plastic recall use all relevant target passages, including
+unobservable/abstained passages for that claimed envelope. Separately report
+visible/usable coverage, contact recall, conditional material performance,
+false plastic-candidate tracks per hour/area, precision, abstention and confusion,
+detection distances by class, longest sensor gaps, p50/p95 latency, p95
+localization error and uncertainty versus truth, power/temperature/leak checks.
+No frame counts as trials. Physical basket entry and verified retained sample are
+different downstream endpoints. Integration testing remains shadow-only.
+
+Provisional owner-review acceptance targets, not achieved: lower two-sided 95%
+Wilson recall ≥.90 for 10 cm+ floating targets inside the tested near bin;
+upper one-sided 95% false-action rate ≤1/hour for a claimed mode under justified
+exposure model, independently check performance on thin/black/clear groups;
+p95 location error ≤0.50 m for any claimed local tracked output (verify with
+survey), p95 RGB latency ≤150 ms on measured 10 Hz stream. Caller still
+needs separate review of interaction with collection. No mode gains permission
+to actuate solely by reaching a statistical target. If a condition is untested
+or fails, list it explicitly rather than averaging it out.

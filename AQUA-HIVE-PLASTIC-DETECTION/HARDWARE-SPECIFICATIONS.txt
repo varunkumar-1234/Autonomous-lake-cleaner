@@ -1,0 +1,203 @@
+AQUA-HIVE | PLASTIC DETECTION HARDWARE SPECIFICATION
+Revision 0.1 | 18 December 2026 | Hardware study only; no detector firmware or purchases
+
+1. Scope and decision
+Search for centimetre-scale litter in a freshwater lake/river, first in a closed test setup.
+Screen 3/5/10/20 cm target widths, with a provisional design target of floating 10 cm
+objects out to 4 m. Evaluate 3 cm at 2 m separately. These are test points, not product
+specs. Thin film, clear PET, black polymers, partly submerged pieces and debris under mats
+are separate difficult strata. This is not a microplastics inventory, riverbed material map,
+or sewage/chemical analysis. Submerged and settled material are not considered recoverable
+or confirmed by this report.
+
+Build order: (A) above-water RGB, baffled and with removable polarizer, for wide search; (B)
+borrow a transmissometer/low-range meter for conditions, then a separate near-field
+submerged optical head only if needed; (C) verify retrieved candidates at the collector
+under controlled illumination, using reference labels or ATR-FTIR; (D) rent or borrow
+imaging sonar only if the blind optical volume matters. Pilot one camera before replicating
+across boats. Evaluate STM32N6570-DK as the primary embedded candidate and FPGA as a timed
+front end, not as a cure for invisible targets. A borrowed Pi/PC is the easiest measurement
+baseline.
+
+2. Components, specifications, failure modes and cost
+Costs are dated price observations or explicitly estimated planning allowances. Local
+listings do not establish stock, GST treatment, or delivered total. USD figures are not
+converted to INR. RFQ = request quote; none requested.
+
+01 ABOVE-WATER CAMERA, REQUIRED
+- Baseline Raspberry Pi 5 (4 GB) + Camera Module 3 standard Sony IMX708, 12 MP autofocus,
+  rolling shutter, CSI-2, $25 manufacturer starting price [S1]. India Pi listing about
+  ₹14,000 [P1]; allow ₹2,500–5,000 for the camera pending local availability. Standard lens
+  for reach; wide only if coverage matters more. Lock focus/exposure for paired
+  measurements; if using autofocus verify no lock on the horizon or port. Capture ≥1920 px
+  across the task ROI where feasible; keep originals and test crops against full-frame
+  resizing. Mount prototype at ~1.45 m above water as a starting assumption, measure actual
+  loaded height/pitch, timestamp each image with pose. Use high-detail captures and short
+  exposure; record frame drops and saturation. No vendor IP rating claimed for the exposed
+  module.
+- Motion option: Pi Global Shutter Camera, IMX296 color, 1456×1088 up to 60 fps, 3.45 µm
+  pixel, C/CS mount, CSI-2, $50 manufacturer; ₹6,723 India price signal, listed sold out
+  when checked [S2,P1]. Lens not included; allocate ₹3–9k as a planning allowance for
+  lens/adapter. Exact comparator: RPI-6MM-LENS CS (~₹2.3–3.0k listing [P1]); IMX296 FOV
+  differs from the HQ camera lens marketing FOV. Global shutter limits skew, not exposure
+  blur, and has fewer pixels. Choose lens and aperture after assembled horizontal/vertical
+  FOV and near focus measurement. Evaluate a fixed camera first so rolling/global evaluation
+  uses comparable FOV and illumination.
+- Dry port/optics: matte hood, splash deflector, replaceable optical-quality visible flat
+  window and removable linear polarizer (₹1.5–5k combined allowance; pressure port extra).
+  Tilt/blacken the interior to reduce internal ghosting, calibrate assembled; verify
+  vignetting with filter. A filter may cut glare or erase valuable appearance signals, and
+  costs sensitivity. Compare filter in/out and orientation under bright/dim conditions, not
+  one fixed LDR threshold. Optional Teledyne Blackfly S polarized BFS-U3-51S5P-C, IMX250MZR
+  5 MP mono global shutter/75 fps USB3, 0/45/90/135° mosaic. Lists ~₹3.06 lakh [S3,P2]; rent
+  first. Four angles reduce per-angle spatial sampling; black-level, alignment and port
+  stress can bias polarization. Keep independent RGB. Field/basin polarization responses
+  depend on geometry [R3]. Qualify daylight glare, foam, reflection, dirty and dripping
+  window, clear film and black targets; shape and persistence can rank candidates but cannot
+  prove polymer.
+
+02 UNDERWATER BLUE/GREEN OPTICS, OPTIONAL
+- Reuse a global-shutter sensor and pressure-rated visible port plus color-corrected LED
+  bar; evaluate a separate 450–550 nm band in addition to white, not a magic wavelength.
+  Place source off-axis and close to target path; compare no light/ambient, coaxial and
+  off-axis at matched range/exposure, and optional pulse pair using measured timing. A dry
+  collector inspection cell is a better first project than a hull port if below-water reach
+  is short. Budget ₹15–40k incremental (camera/lens, lower-depth port, light, cable,
+  protected DC supply and mounts); exact parts depend on depth. Concrete wet head
+  comparator: Blue Robotics BR-100126 low-light UVC camera ($125; 1080p/30 in a supported
+  compressed mode, bare PCB) + BR-100857 Lumen ($200, vendor ~15 W peak; separately
+  wet-rated), in a correctly specified WTE-VP optical housing, lens/port and penetrator
+  [S15]. Camera/light alone $325 before pod/host. A commercial presealed USB camera such as
+  exploreHD ($325 manufacturer channel [S15]) reduces integration work but still needs
+  connector/revision/depth verification. Use a removable dark hood or controlled chamber,
+  not high-power light in an open ecosystem without assessment. Flat port changes focus,
+  effective FOV and ray geometry underwater; recalibrate with a submersed target. Turbidity
+  causes scattered veil/false contours even when total light is high. Clean and recheck the
+  port; never turn up gain to treat noise as detection. Black/clear wet pieces, occlusion,
+  sediment and specular edges remain major losses. Log each width/depth/range rather than
+  equating clear image with plastic.
+
+03 SONAR, OPTIONAL CONTACT ONLY
+- Blue Robotics Ping360, $2,850 manufacturer retail [S4]; 750 kHz; 2° × 25° beams, 0.75–50 m
+  indicated range for generic imaging, ~5 W, Ethernet UDP or RS485/USB depending setup. 300
+  m specified pressure rating is for supplied sensor assembly under vendor conditions, not
+  the entire robot; range is NOT plastic detection reach. 0–30 °C advertised: measure local
+  temperature and do not operate outside approved limits. Specs table and quick-start
+  voltage indications differ; fused protected regulated 12 V lies in both quoted ranges,
+  confirm exact revision with manufacturer before integration. No direct 24 V connection.
+- Horizontal beam footprint ~3.5/7.0/17.5 cm at 1/2/5 m; not target-size cutoff or radial
+  range bin. Elevation ambiguity (wide vertical beam), low target strength thin film,
+  bottom/side walls, surface ghosts, bubbles, fish, vegetation and structure can dominate.
+  Mechanical scan records different times by ray: vendor 3.42 s/360° at 1 m and 33 s at 50 m
+  over Ethernet. At 0.3 m/s, 3.42 s already smears pose by ~1.03 m if treated as one
+  snapshot. Use stationary first, then measure sector refresh, per-ray attitude/pose and
+  clock. Mount ahead/outside jet/air wakes and check prop shadowing; if possible compare
+  pump off/on separated by fixed time. Record supplier packet format and raw intensity; keep
+  contact UNKNOWN, no automatic herding. Alternative: loaner ARIS/DIDSON or real-time
+  multibeam; Sonoptix ECHO from $9,750 vendor advertised, or Oculus M750d RFQ [S16]; no
+  moving sweep and faster imagery, more volume/price, still not polymer. A published ARIS
+  pilot showed a performance drop with flow [R4], not transferable to Ping360. Single-beam
+  echo sounder or cheap air ultrasonic module cannot localize 2D contacts or identify
+  polymer.
+
+04 OPTICAL AND WATER CONDITION REFERENCES, BENCH REQUIRED
+- Build a shrouded dual-wavelength direct transmission rig (e.g. green ~520 nm and blue ~450
+  nm; regulated LED, photodiode, dark/reference, narrow geometry, fixed path, ADC); plan
+  ₹3–10k for relative characterization only. Use multiple known path lengths where possible
+  and independent standards. Pulsing or baseline subtraction can limit ambient light, but
+  scattering into the detector biases c; check detector floor and linearity; keep path and
+  units. Lost signal is a bounded result, not zero turbidity. Clean optics and check
+  reference before/after.
+- Low-range reference: borrow calibrated meter with declared NTU/FNU method and uncertainty.
+  YSI EXO 599101-01 with sonde, optional central wiper/EXO2 [S5]: vendor 0–4000 FNU, ±0.3
+  FNU or ±2% of reading (greater) through 999 FNU; RFQ. DFRobot SEN0710 RS485/Modbus IP68
+  maker claim, $229 [S6]: 0–1000 NTU display, ±5% full scale (up to ±50 NTU at stated test
+  conditions), slow response. Suitable only as coarse fouling/turbidity flag after checks,
+  not the low-range reference or camera visibility measure. Bench glass turbidity meter
+  borrowed first. NTU and FNU are not freely convertible; log standard, optical geometry and
+  calibration.
+- EC + temperature: Atlas EZO K0.1 kit $249.99 [S7], UART/I²C, nominal 0.07–50,000 µS/cm,
+  temperature compensate/report to 25 °C; dry readout electronics, isolated interface. Use
+  standards near the expected range; log raw temperature and EC25. Biogrowth,
+  polarization/ground loops, salinity and bubbles affect results. Not useful as a direct
+  plastic sensor or general assay for nonionic “solvent”. If field water chemistry is
+  unknown, arrange lab characterization before handling; never dose with organic solvents or
+  actual wastewater for this bench. Borrow EC probe first. Reference filtered
+  color/transmittance and gravimetric TSS, with correctly labeled filtrate/residue, are
+  separate tests [R5–R7].
+- Record environmental conditions: turbidity/time, two-band attenuation, temp/EC25, surface
+  clutter, light/exposure, wave/flow and actuator status. Target timing needs monotonic
+  acquisition time, not a host receive timestamp. For a fixed camera, use surveyed
+  markers/waterline. On a moving boat use IMU plus appropriately qualified heading/position
+  acquisition. GNSS course is not bow heading; stop publishing a mapped detection if heading
+  at capture is invalid. Store camera intrinsics/extrinsics and waterline/port calibration
+  revision. Borrow GNSS/pose for bench; moving-platform system and survey excluded from
+  pilot price. Without the shared frame, use local ROI only.
+
+05 MATERIAL CONFIRMATION, OPTIONAL IN FIELD; REQUIRED FOR POLYMER CLAIM
+- Silicon RGB/NIR, NoIR with 850/940 nm LEDs, or AS7265x (410–940 nm [S8]) can help contrast
+  experiments; no access to key ~1.21/1.73 µm features, no chemical proof. Cheap spectral
+  tile estimates integrate large spots and do not localize underwater targets. Trial
+  optional ₹1.5–8k allowance for emitters/filter/contrast gear; not a purchase priority.
+- SWIR: Basler ace 2 a2A1280-80gmSWIR (Sony IMX990, GigE, 1280×1024 up to 80 fps per vendor)
+  [S9], RFQ with documentation; standard 400–1700 nm class cannot claim 1730 nm. A single
+  broadband image is not spectral ID. Bracket any 1.2 µm candidate feature with continuum
+  bands selected from reference spectra and final window/filter transmission; evaluate
+  polymer by polymer. For 1.73 µm investigate an extended-response array,
+  wavelength-calibrated hyperspectral instrument, filters, radiometric standards, radiant
+  lamp, lens and suitable port, all RFQ. Verify wet/dry domain, black polymers, biofouling,
+  labels and films; use a dry/drained collector tunnel first. Reflectance change from water
+  or thickness can mask the feature [R1,R2]. Narrow-band sequential capture is vulnerable to
+  motion; time-match or use stop-and-image inspection. Lower-band point comparator:
+  Hamamatsu C9913GC (900–1700 nm class), or Spectral Engines NIRONE S2.0 (1.55–1.95 µm for
+  the ~1.73 µm region but not 1.21), both RFQ/availability check [S18]; calibration and
+  controlled measurement spot are required. No order before lift-out samples outperform RGB
+  in blinded decoys.
+- ATR-FTIR at a shared lab on washed/dried recovered pieces: contact probe, reference
+  library, procedural blanks and duplicate, contamination checks; slow/point sampled, dirty
+  multilayers not a closed polymer set. Raman at a shared facility can help micro-analysis
+  but fluorescent pigments/humics and heating can swamp bands; trained lab only, not open
+  onboard laser. Use as adjudication with references [R8]; rates RFQ by lab, not included.
+  Nile Red can help lab screening but organics can fluoresce; no in-water dye release, no
+  material promotion from fluorescence, RGB, sonar or EC alone. Physical sample labels and
+  blinded spectral verification, not training labels alone, substantiate polymer calls.
+
+06 COMPUTE, POWER AND PACKAGING
+- Required aboard pilot: dry host, storage, regulated/brownout-safe supply, fuses per
+  branch, strain relief/locking connectors, leak and inner humidity/temperature sensing,
+  conformal coat only compatible assembly areas (not optics/connectors/gaskets), keyed
+  disconnect, cleaning checklist, timestamps and health logging. No loose flex routed
+  through a wet seal; CSI cable short and dry. Sonar links shielded/isolated as required,
+  never assume digital ground equals water/vehicle ground. Keep optical illuminators and
+  sensor electronics separate from pump surges. Catch ingestion is the collector's task, not
+  proof of the detector.
+- Pi 5/STM32/ESP32/FPGA are bare evaluation electronics. IP67 temporary immersion is not a
+  sustained pressure rating; IP68 requires stated manufacturer conditions, does not imply
+  jet, UV or chemical resistance, and modified assemblies are not certified. USV topside
+  pod: target splash/temporary accidental immersion protection for the assembled assembly,
+  hood, filtered shielded window and drip loops; electronics below needs purpose-rated
+  housing with documented depth and time explicitly meeting test envelope. Purchase
+  pressure-rated port for wet head and use approved penetrators; Blue Robotics WetLink
+  starts about $13–20 by size, specified jacket fit; vendor vacuum recheck after opening
+  plus unpowered immersion [S10]. Do not drill random glands into pressure pod. Plan ~₹7–20k
+  for dry prototype housing/visible port, glands, leak/temperature and marine connectors
+  (scope choice dependent); pressure head separately costed.
+- Condensation, scratches/silting, fouling, gasket compression, UV/chemical compatibility,
+  corrosion/galvanic couples, cable wicking and packed enclosure heating are different
+  failures; inspect/retest before each deployment. Adopt clean/replace triggers from
+  measured transmission/calibration, logs and teardown rather than assuming “marine grade”
+  guarantees reliability. Off-the-shelf low voltage is not electrical approval; keep supply
+  and mains dry, testing unpowered first, and abort on leakage/heat. Document
+  temperature/time limits, clean freshwater rinse and thermal cycling with current limits.
+  No MTBF or end-to-end IP rating is claimed.
+- Pilot costing: ₹14k host + ₹2.5–5k camera + ₹1.5–5k basic optics + ₹7–20k dry
+  enclosure/leak + ₹3–8k power/storage/cable + ₹3–10k relative attenuation rig = ~₹31–62k if
+  buying these items (rounded; before tax/stock uncertainty and staff time; can reuse host,
+  borrow tank and reference meter). Global-shutter lens/camera substitute recalculates;
+  sonar/SWIR/field nav/lab fees excluded. ₹15–40k for optional underwater head is
+  incremental. Do not add FPGA cost unless the matched bench demonstrates a
+  timing/throughput shortfall.
+
+See PROCESSOR-AND-DETECTION-LOGIC.txt for matched combinations, and EVALUATION-BENCH.txt /
+RESULTS-REPORT.txt for benchmark method and results. Source and price references are in
+SOURCES.txt.

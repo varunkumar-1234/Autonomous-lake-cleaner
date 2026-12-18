@@ -1,0 +1,83 @@
+AQUA-HIVE | RESULTS REPORT: ANALYTICAL SCREEN + EVIDENCE REVIEW
+18 December 2026 | No water, detector model, instruments or vessel were operated.
+Executed: numerical geometry/loss/data-rate screen and randomized design checks.
+Pending: every real optical/contact/classification reliability, enclosure leak, performance
+and safe-operating limit. “Not measured” does not mean zero, passed or failed.
+
+1. Clear surface and image-scale screen
+For fronto-parallel width W at optical-axis range R: width_px≈f_px W/R.
+1920 horizontal pixels / 90° HFOV gives f=960 px (resize entire width to 640,
+f=320 px, assuming no crop). Example results:
+SIZE         2 m native/640     4 m native/640     8 m native/640
+3 cm          14.4 / 4.8          7.2 / 2.4          3.6 / 1.2
+5 cm          24.0 / 8.0         12.0 / 4.0          6.0 / 2.0
+10 cm         48.0 / 16.0        24.0 / 8.0         12.0 / 4.0
+20 cm         96.0 / 32.0        48.0 / 16.0        24.0 / 8.0
+Alternative IMX296 / 6 mm lens / 3.45 µm pixels: f≈1739 px (≈764 px at 640).
+5 cm at 2/4/8 m ≈43.5/21.7/10.9 native pixels and 19.1/9.6/4.8 resized.
+Assumed 24 px input-width screening target (not measured classifier threshold):
+5 cm @3.62 m native vs @1.59 m globally resized. 12 mm doubles those geometric
+bounds but narrows HFOV from ~45.4° to ~23.6°. The optical axis model ignores
+refraction, blur, contrast, motion, compression and partial submersion. Use exact
+housing calibration. Mitigation: preserve native-resolution ROI/tiles and report
+their coverage, rather than declaring every pixel count actionable. A single
+isolated visible piece can be detected in principle; clean water itself does not
+ensure detectability. Clean blank has no positives and tells us false alarm only.
+
+2. Underwater attenuation sensitivity (hypotheses, not assigned to particular waters)
+Scene-independent direct component fraction I/I0≈exp[-c(Llight+Lcamera)].
+Examples use equal path r on both legs and assumed total beam attenuation c.
+c (m^-1)       .25 m each     .50 m each      1.00 m each   r for 10% direct light
+  0.30          86.1%           74.1%           54.9%              3.838 m
+  2.00          36.8%           13.5%            1.83%              .576 m
+  8.00           1.83%           .0335%          .0000113%           .144 m
+These fractions omit source geometry, port/glare, water color, target scattering
+and lens, backscatter (an added veil, not pure exponential), contrast and sensor
+noise [R9]. High received brightness can be backscatter. Don't use 10% as an
+acceptance cutoff or infer c from NTU. The table is not P(detect). Measure actual
+optical visibility for each wavelength/path; exposure above the water does not
+traverse this path. If measured c is unknown, no condition threshold is set.
+
+3. Acoustic geometry and material evidence
+Ping360 2° beam spans .035/.070/.175 m horizontally at 1/2/5 m; not radial
+resolution or minimum detectable size. For a level 25° total vertical beam at
+0.25 m depth in flat water, upper beam edge reaches surface at ~1.13 m.
+A 3.42 s scan at .30 m/s travels 1.026 m, before pose rotation. Geometry helps
+design tests, not infer an “effective range” or specify acoustic classification.
+Published ARIS 1.8 MHz trial [R4] used selected PP/rPET in still water (~0.9–1.3 m)
+and a separate flowing trial with ~67% visually interpreted detection from 27
+passages. Different instrument, specimens and method; never apply those numbers
+to Ping360 or infer polymer recognition. One sonar echo is not multiple pieces;
+clusters, bubbles, decoys and opaque wash can all remain unobservable.
+
+Published optical tank studies [R1,R2] document a strong depth/wavelength/solids
+interaction. For one orange rope, much of its above-1100 nm response was lost
+under a 2 cm water layer in the reported setup [R1]; other materials/rigs show
+different visible detectability. Test spectral claims in a drained tray against
+material reference and optically matched decoys. No universal critical turbidity,
+dissolved-solvent level, TSS, or particles/m² for detecting plastic can be taken
+from published numbers. Nothing in this study tells us current performance in
+a specific lake or actual wash effluent.
+
+4. Instrument and statistical feasibility notes
+- 100 L added salt/TSS recipes and 27 mix blocks ×12 clips were enumerated,
+  one positive and one decoy per zone/cover/block. The prefilled table is plan,
+  not results. Blank measurement log is deliberately empty.
+- Wilson 95% examples for independent passages, not adjacent frames [R10]:
+  59/60 => [0.9114, 0.9971]; 57/60 => [0.8630, 0.9829]; 30/30 => [0.8865, 1.0000].
+  0 false tracks in 30 minutes still permits a one-sided 95% constant-rate
+  Poisson upper ~5.99/h; 0 in 3 hours ~0.999/h. If events cluster, use run/day
+  inference rather than assuming this Poisson model. No test yielded these counts.
+- If a family/configuration lacks sample count, latency budget, calibrated location,
+  validated visibility or repeat passage performance, mark it qualification pending.
+  Ship no automatic collection permission from the dry calculations.
+
+5. Published decision and next gate
+GO for controlled, non-actuating A/B bench using borrowed Pi/PC camera/logger and
+calibrated references. Compare STM32N6570-DK and P4X on actual recorded same-task
+camera streams and hardware-matched captures before committing. Borrow FPGA
+only to test timestamp/LED synchrony and streamed ROI, not to pick “best AI” from
+GOPS. Test C at short range only after calibrated path checks, D if the
+submerged blind zone is large enough to justify price/unknown contacts, F at
+controlled collector before any onboard SWIR. NO-GO for live herding, published
+max contamination/range claims or hardware buys before the controlled tests.
