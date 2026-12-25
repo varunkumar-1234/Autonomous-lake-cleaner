@@ -39,7 +39,7 @@ Controller epochs exchange CFD water samples and vessel states with the observat
 | Pump startup | Completed modeled interval |
 | Baffle startup | Completed modeled interval |
 
-The 0.05 s startup arms share the current, collector, and stationary hull placements. The bank pump met its configured 15 L/s intake and 7.5 L/s per return. See the matched velocity and pressure sampling and the measured port-flow CSVs in artifacts/evidence. These short intervals do not establish steady recirculation or recovery benefit.
+The 0.05 s startup arms share the current, collector, and stationary hull placements. The bank pump met its configured 15 L/s intake and 7.5 L/s per return. See the matched velocity and pressure sampling and the measured port-flow CSVs in artifacts/evidence, which is in the AQUA-HIVE-V0.2-OpenFOAM-and-ROS.zip and AQUA-HIVE-V0.3-Reproducible-Suite.zip release assets. These short intervals do not establish steady recirculation or recovery benefit.
 
 ## Uncalibrated 180-second controller comparison
 

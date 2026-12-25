@@ -1,0 +1,54 @@
+{
+  "_status": "UNKNOWN. No measured or published value for any entry below has been supplied to this project. Scenarios that require a block refuse to run until a parameter file passed with --params supplies every value and names its source. Do not replace these nulls with guesses.",
+  "vertical": {
+    "_units": "Depth is positive downward from the surface. Vertical velocity is positive upward. Rates are per second and act as Poisson event rates.",
+    "water_depth_m": null,
+    "rise_velocity_m_s": {
+      "PP": null,
+      "LDPE": null,
+      "HDPE": null,
+      "PS": null,
+      "PET": null,
+      "PVC": null
+    },
+    "resink_rate_s_inv": {
+      "PP": null,
+      "LDPE": null,
+      "HDPE": null,
+      "PS": null,
+      "PET": null,
+      "PVC": null
+    },
+    "resink_depth_m": null,
+    "bed_release_rate_s_inv": {
+      "PP": null,
+      "LDPE": null,
+      "HDPE": null,
+      "PS": null,
+      "PET": null,
+      "PVC": null
+    }
+  },
+  "sensor_model": {
+    "_units": "Tables against range to the nearest sensing vessel. range_m starts at 0; its last entry is the maximum detection range.",
+    "range_m": null,
+    "detection_probability": null,
+    "sigma_m": null,
+    "false_alarms_per_scan": null
+  },
+  "power_curves": {
+    "_units": "Electrical power in W. Propulsion must cover 0 to the vessel speed limit; jet and collector must cover their configured speeds.",
+    "propulsion": {
+      "speed_m_s": null,
+      "power_w": null
+    },
+    "jet": {
+      "speed_m_s": null,
+      "power_w": null
+    },
+    "collector": {
+      "inflow_m_s": null,
+      "power_w": null
+    }
+  }
+}

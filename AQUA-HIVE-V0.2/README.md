@@ -4,15 +4,17 @@ A surface-recovery simulation using a reconstructed RobotX WAM-V catamaran. The 
 
 ## Evidence and entry points
 
+Only **artifacts/vessel** is stored in Git. The other folders are in **AQUA-HIVE-V0.2-OpenFOAM-and-ROS.zip** in the [collaboration prerelease](https://github.com/varunkumar-1234/Autonomous-lake-cleaner/releases/tag/aqua-hive-v0.3-collaboration-preview). **AQUA-HIVE-V0.2-Supplementary-Data.zip** also carries coupled-one-final, hardware-smoke and cfd-pilot. **AQUA-HIVE-V0.3-Reproducible-Suite.zip** carries the coupled-one-final, evidence and study-results-r2 folders that the V0.3 checks read.
+
 | Deliverable | Location |
 | --- | --- |
-| Completed one-USV lockstep pilot and exchange journal | [artifacts/coupled-one-final](artifacts/coupled-one-final) |
-| Matched startup fields for clear basin, bank pump, and guide baffles | [artifacts/hardware-smoke](artifacts/hardware-smoke) |
+| Completed one-USV lockstep pilot and exchange journal | `artifacts/coupled-one-final` (release ZIP) |
+| Matched startup fields for clear basin, bank pump, and guide baffles | `artifacts/hardware-smoke` (release ZIP) |
 | Native FreeCAD assembly, STEP, watertight hull STL, SDF, and hydrostatics | [artifacts/vessel](artifacts/vessel) |
-| Physical air–water fixed-hull pilot and ParaView-readable fields | [artifacts/cfd-pilot](artifacts/cfd-pilot) |
-| CFD comparison data and replay | [artifacts/evidence](artifacts/evidence) |
-| Compact ROS/Gazebo illustration of the assembled basin | [artifacts/gazebo](artifacts/gazebo) |
-| 180-second closed-loop controller integration checks using uncalibrated hydrodynamics | [artifacts/integration-study](artifacts/integration-study) |
+| Physical air–water fixed-hull pilot and ParaView-readable fields | `artifacts/cfd-pilot` (release ZIP) |
+| CFD comparison data and replay | `artifacts/evidence` (release ZIP) |
+| Compact ROS/Gazebo illustration of the assembled basin | `artifacts/gazebo` (release ZIP) |
+| 180-second closed-loop controller integration checks using uncalibrated hydrodynamics | `artifacts/integration-study` (release ZIP) |
 | Current, vessel-count, and hardware case generator | [cfd.py](cfd.py) |
 | Moving overset and live controller case generator | [overset.py](overset.py) |
 

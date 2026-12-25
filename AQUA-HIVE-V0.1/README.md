@@ -21,13 +21,15 @@ The batch command regenerates the files in **results**. Set **--out** to create 
 | [config/defaults.json](config/defaults.json) | SI units, common bounds, hydrokinematic coefficients, controls and fleet configuration |
 | [scenarios](scenarios) | Six layouts, reference coordinates and material labels, paired seeds and ambient current overrides |
 | [results/RESULTS.md](results/RESULTS.md) | Comparative findings and numerical check |
-| [results/playback.html](results/playback.html) | Scrubbable animation of 42 reference runs, with both controls for each layout |
-| [results/recordings](results/recordings) | Six looping GIF recordings of the five-USV reference trials |
-| [results/trajectories.zip](results/trajectories.zip) | One trajectory CSV per trial, sampled every 2 s |
+| `results/playback.html` | Scrubbable animation of 42 reference runs, with both controls for each layout |
+| `results/recordings` | Six looping GIF recordings of the five-USV reference trials |
+| `results/trajectories.zip` | One trajectory CSV per trial, sampled every 2 s |
 | [results/trials.csv](results/trials.csv) | Metrics for all 210 primary trials |
 | [results/by_scenario.csv](results/by_scenario.csv) and [results/by_fleet.csv](results/by_fleet.csv) | Means, sample SDs, valid-trial counts, recovery ranges and collision metrics |
 | [results/recovery_by_fleet.svg](results/recovery_by_fleet.svg) and [results/energy_by_fleet.svg](results/energy_by_fleet.svg) | Recovery and modeled energy plots |
 | [results/timestep_sensitivity.csv](results/timestep_sensitivity.csv) | Single-case 0.5 s, 0.25 s and 0.125 s sensitivity check |
+
+The playback, recordings and trajectory archive are not stored in Git. Run **python -B run.py batch** to regenerate them, or take them from **AQUA-HIVE-V0.1-Swarm-Simulation.zip** in the [collaboration prerelease](https://github.com/varunkumar-1234/Autonomous-lake-cleaner/releases/tag/aqua-hive-v0.3-collaboration-preview). **verify.py** reads **results/trajectories.zip**, so run the batch first in a fresh checkout.
 
 Gold dots in the GIFs represent uncaptured particles. Blue dots are USVs, and short lines show active jet direction. The bright teal ring marks the capture radius. The wider circle marks intake influence. Grid spacing is 5 m.
 
@@ -80,4 +82,36 @@ The archive stores truth and estimated tracks separately. **debris** rows give p
 
 The density labels identify particles in the experiment. Their mobility values are assumptions for already-floating debris, including PET and PVC. They carry no implication about actual material buoyancy, release or surface residence. The model has no vertical axis, bubble dynamics, sediment, hydrodynamic mass balance, physical power curve, environmental obstacle, fleet failure or communication outage. The one-case time-step comparison characterizes numerical sensitivity in the L1 controller and gives no CFD validation.
 
-For the staged AQUA-SWARM program, **flow_at** is the current-field interface for CFD calibration, **transport** is the surface particle update, **observe** is the simulated sensor interface, and **navigate** owns vessel dynamics and actuation. The next fidelity levels require vertical buoyancy and re-sinking, calibrated sensor observations, CAD and numerical fluid analysis, and coupled bed-to-collector verification. Scenarios S07–S12 belong to later swarm and integration work.
+For the staged AQUA-SWARM program, **flow_at** is the current-field interface for CFD calibration, **transport** is the surface particle update, **observe** is the simulated sensor interface, and **navigate** owns vessel dynamics and actuation. The next fidelity levels require vertical buoyancy and re-sinking, calibrated sensor observations, CAD and numerical fluid analysis, and coupled bed-to-collector verification. The extensions below add the code paths for several of these. Their physical values are still unknown.
+
+## Extensions and scenarios S07–S12
+
+S01–S06 run exactly as before, and **verify_extensions.py** reruns four of their trials against the committed **results/trials.csv**. A scenario enables an extension only by naming it, so the original batch is unaffected.
+
+~~~powershell
+python -B run.py extended
+python -B run.py one --scenario S09 --fleet 5
+python -B verify_extensions.py
+~~~
+
+The extended batch writes **results-extended**. It runs each scenario's fleet sizes and seeds twice: once with its features and once as a **nominal** control with the same layout and seeds. Add **--trajectories** to keep the per-trial CSVs.
+
+| Scenario | Layout | What it adds | Runs now |
+| --- | --- | --- | --- |
+| S07 Island between debris and collector | S01 | Circular island, 3 m radius, at (36, 17) | Yes |
+| S08 Pier and pontoon at the shore | S05 | Pier on the south wall, pontoon 1.5 m off the north wall | Yes |
+| S09 Vessel failures among multiple clusters | S03 | Vessel 0 stops at 40 s, vessel 1 loses its jet at 60 s, vessel 2 loses its sensor from 30 s to 120 s | Yes |
+| S10 Communication outages | S01 | All vessels out of contact from 30 s to 75 s; vessel 1 again from 100 s | Yes |
+| S11 Submerged and re-sinking debris | S01 | A third of the debris on the bed and a third at mid-depth | No: vertical values unknown |
+| S12 Combined obstacles, faults and physics | S01 | S07 island, S09 failures and S10 outages with vertical motion, the tabulated sensor and power curves | No: vertical, sensor and power values unknown |
+
+Debris that would start inside an obstacle is dropped. Each scenario file records how many were dropped (S07: 2, S08: 5, S12: 2).
+
+- **Obstacles** are circles and rectangles. Debris advected into one is moved back to its boundary, as the walls clip debris. Vessels steer around obstacles, and a hull is never placed inside one. Obstacles block sensor lines of sight and jet flow. The surface flow does not route around them: there is no potential-flow or pressure solution, so debris can rest against an obstacle's upstream face.
+- **Failures** take three modes. A **stopped** vessel holds its position, does not sense or jet, and stays an obstacle to the others. Its energy draw is excluded from the total. A **jet** failure removes jet flow. A **sensor** failure removes the vessel's observations. A failure may end at **until_s**.
+- **Communication outages** stop a vessel from reporting observations or receiving new assignments. It keeps steering and jetting on its last plan.
+- **Tabulated sensor** (**sensor_model**): detection probability and per-axis noise as functions of range, plus a Poisson number of false alarms per scan. It replaces the fixed miss probability and linear noise gain.
+- **Power curves** (**power_curves**): electrical power against vessel speed, jet speed and collector inflow. They replace the idle-plus-cubic proxy and the constant jet and pump draws. Tables never extrapolate.
+- **Vertical motion** (**vertical**): debris is at the **surface**, **submerged** or on the **bed**. Submerged debris moves vertically at a per-material velocity, drifts with the ambient current only, and cannot be sensed or captured. Surface debris re-sinks, and bed debris is released, at per-material Poisson rates. Sediment disturbance and jet-driven resuspension are not modeled.
+
+The values for the last three are **unknown** in this project and are null in **config/extensions.json**. A scenario that requires them stops and lists what is missing. To run S11 or S12, write a JSON file with the same blocks and a top-level **source** naming where the values come from, then pass it with **--params**. The tests use values labelled synthetic; those exercise the code only and are not model inputs.
