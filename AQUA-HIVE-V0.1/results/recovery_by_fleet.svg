@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 940 510" aria-labelledby="title desc"><title id="title">Surface recovery by fleet size</title><desc id="desc">Six scenario series and their pooled mean. Each point is a five-seed mean.</desc>
+<rect width="940" height="510" fill="#f8fafb"/>
+<g font-family="Inter, Segoe UI, sans-serif" fill="#102b38">
+<text x="30" y="42" font-size="26" font-weight="700">Surface recovery by fleet size</text>
+<text x="30" y="66" font-size="13">180 s trials · five paired seeds per scenario · 0 USVs = active collector only</text>
+<text x="25" y="260" font-size="13" text-anchor="middle" transform="rotate(-90 25 260)">Initial debris captured (%)</text>
+<text x="373" y="484" font-size="14" text-anchor="middle">Fleet size (USVs)</text>
+<path d="M80 424.0H666" stroke="#dce5e9"/><text x="70" y="428.0" text-anchor="end" font-size="12">0</text>
+<path d="M80 357.6H666" stroke="#dce5e9"/><text x="70" y="361.6" text-anchor="end" font-size="12">20</text>
+<path d="M80 291.2H666" stroke="#dce5e9"/><text x="70" y="295.2" text-anchor="end" font-size="12">40</text>
+<path d="M80 224.8H666" stroke="#dce5e9"/><text x="70" y="228.8" text-anchor="end" font-size="12">60</text>
+<path d="M80 158.4H666" stroke="#dce5e9"/><text x="70" y="162.4" text-anchor="end" font-size="12">80</text>
+<path d="M80 92.0H666" stroke="#dce5e9"/><text x="70" y="96.0" text-anchor="end" font-size="12">100</text>
+<text x="80.0" y="448" text-anchor="middle" font-size="13">0</text>
+<text x="128.8" y="448" text-anchor="middle" font-size="13">1</text>
+<text x="226.5" y="448" text-anchor="middle" font-size="13">3</text>
+<text x="324.2" y="448" text-anchor="middle" font-size="13">5</text>
+<text x="470.7" y="448" text-anchor="middle" font-size="13">8</text>
+<text x="666.0" y="448" text-anchor="middle" font-size="13">12</text>
+<polyline points="80.0,396.3 128.8,298.6 226.5,191.6 324.2,128.9 470.7,101.2 666.0,93.8" fill="none" stroke="#087e8b" stroke-width="1.85"/>
+<circle cx="80.0" cy="396.3" r="3" fill="#087e8b"/>
+<circle cx="128.8" cy="298.6" r="3" fill="#087e8b"/>
+<circle cx="226.5" cy="191.6" r="3" fill="#087e8b"/>
+<circle cx="324.2" cy="128.9" r="3" fill="#087e8b"/>
+<circle cx="470.7" cy="101.2" r="3" fill="#087e8b"/>
+<circle cx="666.0" cy="93.8" r="3" fill="#087e8b"/>
+<path d="M700 120h20" stroke="#087e8b" stroke-width="1.85"/><text x="730" y="124" font-size="12">Randomly scattered debris</text>
+<polyline points="80.0,424.0 128.8,134.4 226.5,92.0 324.2,92.0 470.7,92.0 666.0,92.0" fill="none" stroke="#793d92" stroke-width="1.85"/>
+<circle cx="80.0" cy="424.0" r="3" fill="#793d92"/>
+<circle cx="128.8" cy="134.4" r="3" fill="#793d92"/>
+<circle cx="226.5" cy="92.0" r="3" fill="#793d92"/>
+<circle cx="324.2" cy="92.0" r="3" fill="#793d92"/>
+<circle cx="470.7" cy="92.0" r="3" fill="#793d92"/>
+<circle cx="666.0" cy="92.0" r="3" fill="#793d92"/>
+<path d="M700 154h20" stroke="#793d92" stroke-width="1.85"/><text x="730" y="158" font-size="12">Single dense cluster</text>
+<polyline points="80.0,407.4 128.8,206.4 226.5,101.2 324.2,97.5 470.7,92.0 666.0,92.0" fill="none" stroke="#2166bb" stroke-width="1.85"/>
+<circle cx="80.0" cy="407.4" r="3" fill="#2166bb"/>
+<circle cx="128.8" cy="206.4" r="3" fill="#2166bb"/>
+<circle cx="226.5" cy="101.2" r="3" fill="#2166bb"/>
+<circle cx="324.2" cy="97.5" r="3" fill="#2166bb"/>
+<circle cx="470.7" cy="92.0" r="3" fill="#2166bb"/>
+<circle cx="666.0" cy="92.0" r="3" fill="#2166bb"/>
+<path d="M700 188h20" stroke="#2166bb" stroke-width="1.85"/><text x="730" y="192" font-size="12">Multiple independent clusters</text>
+<polyline points="80.0,396.3 128.8,213.7 226.5,92.0 324.2,92.0 470.7,93.8 666.0,92.0" fill="none" stroke="#bc5100" stroke-width="1.85"/>
+<circle cx="80.0" cy="396.3" r="3" fill="#bc5100"/>
+<circle cx="128.8" cy="213.7" r="3" fill="#bc5100"/>
+<circle cx="226.5" cy="92.0" r="3" fill="#bc5100"/>
+<circle cx="324.2" cy="92.0" r="3" fill="#bc5100"/>
+<circle cx="470.7" cy="93.8" r="3" fill="#bc5100"/>
+<circle cx="666.0" cy="92.0" r="3" fill="#bc5100"/>
+<path d="M700 222h20" stroke="#bc5100" stroke-width="1.85"/><text x="730" y="226" font-size="12">Linear debris distribution</text>
+<polyline points="80.0,424.0 128.8,339.2 226.5,243.2 324.2,211.9 470.7,160.2 666.0,151.0" fill="none" stroke="#b03562" stroke-width="1.85"/>
+<circle cx="80.0" cy="424.0" r="3" fill="#b03562"/>
+<circle cx="128.8" cy="339.2" r="3" fill="#b03562"/>
+<circle cx="226.5" cy="243.2" r="3" fill="#b03562"/>
+<circle cx="324.2" cy="211.9" r="3" fill="#b03562"/>
+<circle cx="470.7" cy="160.2" r="3" fill="#b03562"/>
+<circle cx="666.0" cy="151.0" r="3" fill="#b03562"/>
+<path d="M700 256h20" stroke="#b03562" stroke-width="1.85"/><text x="730" y="260" font-size="12">Boundary debris</text>
+<polyline points="80.0,405.6 128.8,195.3 226.5,101.2 324.2,92.0 470.7,92.0 666.0,92.0" fill="none" stroke="#4e7221" stroke-width="1.85"/>
+<circle cx="80.0" cy="405.6" r="3" fill="#4e7221"/>
+<circle cx="128.8" cy="195.3" r="3" fill="#4e7221"/>
+<circle cx="226.5" cy="101.2" r="3" fill="#4e7221"/>
+<circle cx="324.2" cy="92.0" r="3" fill="#4e7221"/>
+<circle cx="470.7" cy="92.0" r="3" fill="#4e7221"/>
+<circle cx="666.0" cy="92.0" r="3" fill="#4e7221"/>
+<path d="M700 290h20" stroke="#4e7221" stroke-width="1.85"/><text x="730" y="294" font-size="12">Main cluster with isolated debris</text>
+<polyline points="80.0,408.9 128.8,231.3 226.5,136.9 324.2,119.1 470.7,105.2 666.0,102.1" fill="none" stroke="#102b38" stroke-width="3.4" stroke-dasharray="6 4"/>
+<circle cx="80.0" cy="408.9" r="4" fill="#102b38"/>
+<circle cx="128.8" cy="231.3" r="4" fill="#102b38"/>
+<circle cx="226.5" cy="136.9" r="4" fill="#102b38"/>
+<circle cx="324.2" cy="119.1" r="4" fill="#102b38"/>
+<circle cx="470.7" cy="105.2" r="4" fill="#102b38"/>
+<circle cx="666.0" cy="102.1" r="4" fill="#102b38"/>
+<path d="M700 324h20" stroke="#102b38" stroke-width="3.4" stroke-dasharray="6 4"/><text x="730" y="328" font-size="12">All scenarios</text>
+</g></svg>

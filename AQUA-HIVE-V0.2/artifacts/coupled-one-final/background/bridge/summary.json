@@ -1,0 +1,9 @@
+{
+  "exchange_epochs": 2,
+  "last_exchange_solver_s": 0.1000466931013,
+  "steering_jet_on_commands": 2,
+  "missing_velocity_samples": 0,
+  "captured": 0,
+  "particles": 12,
+  "contact_impulse_ns": 0.0
+}

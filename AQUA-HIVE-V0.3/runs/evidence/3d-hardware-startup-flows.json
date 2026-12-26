@@ -1,0 +1,33 @@
+[
+  {
+    "case": "hardware-pump",
+    "actual_solver_end_s": 0.025,
+    "solver_ended": true,
+    "runner_code": 0,
+    "paired_measurements": {
+      "collector": {
+        "suction_l_s": 25.99991105280262,
+        "returns_l_s": 26.0,
+        "mismatch_percent": 0.0003421057756609281
+      },
+      "bank": {
+        "suction_l_s": 15.0,
+        "returns_l_s": 15.0,
+        "mismatch_percent": 0.0
+      }
+    }
+  },
+  {
+    "case": "hardware-baffles-retry",
+    "actual_solver_end_s": 0.025,
+    "solver_ended": true,
+    "runner_code": 0,
+    "paired_measurements": {
+      "collector": {
+        "suction_l_s": 25.999940280602928,
+        "returns_l_s": 26.0,
+        "mismatch_percent": 0.00022969051630636274
+      }
+    }
+  }
+]
